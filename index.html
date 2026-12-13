@@ -316,7 +316,7 @@
 
     updateNameUI();
     renderDeviceLeaderboard();
-        // --- BOTH-PLAYER READY SYSTEM & PERSISTENT ROOMS ---
+    // --- BOTH-PLAYER READY SYSTEM & PERSISTENT ROOMS ---
     function generateCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let res = '';
@@ -494,6 +494,10 @@
           rivalRemotePos.x = data.x;
           rivalRemotePos.y = data.y;
           rivalRemotePos.z = data.z;
+          rivalRemotePos.vx = data.vx || 0;
+          rivalRemotePos.vy = data.vy || 0;
+          rivalRemotePos.spd = data.spd || 0.96;
+          rivalRemotePos.ts = performance.now();
           rivalRemotePos.sec = data.sec || 'RACING';
           if (isSpectating) {
             document.getElementById('currentSectionLabel').innerText = rivalRemotePos.sec;
@@ -606,7 +610,7 @@
     rivalBall.visible = false;
     worldGroup.add(rivalBall);
 
-    let rivalRemotePos = { x: 0, y: ballRadius, z: 0, sec: 'ENTRY TUNNEL' };
+    let rivalRemotePos = { x: 0, y: ballRadius, z: 0, vx: 0, vy: 0, spd: 0.96, ts: 0, sec: 'ENTRY TUNNEL' };
     let lastPosSendTime = 0;
 
     let floorTiles = [], decorMeshes = [], obstacles = [], sectionGates = [];
@@ -891,7 +895,7 @@
       ball.visible = true;
       ball.position.set(0, ballRadius, 0);
       rivalBall.visible = false;
-      rivalRemotePos = { x: 0, y: ballRadius, z: 0, sec: 'ENTRY TUNNEL' };
+      rivalRemotePos = { x: 0, y: ballRadius, z: 0, vx: 0, vy: 0, spd: 0.96, ts: performance.now(), sec: 'ENTRY TUNNEL' };
       rivalBall.position.set(0, ballRadius, 0);
       worldGroup.updateMatrixWorld(true);
       camera.position.copy(new THREE.Vector3(0, ballRadius + 4.3, 8.6).applyMatrix4(worldGroup.matrixWorld));
@@ -967,6 +971,11 @@
       isSpectating = true;
       ball.visible = false;
       rivalBall.visible = true;
+
+      // Ensure map is generated all the way ahead of rival's exact position before snapping camera
+      while (rivalRemotePos.z - 260 < cursorZ) {
+        spawnRandomSection();
+      }
       rivalBall.position.set(rivalRemotePos.x, rivalRemotePos.y, rivalRemotePos.z);
 
       document.getElementById('gameOverOverlay').classList.add('hidden');
@@ -976,6 +985,17 @@
       document.getElementById('primaryScoreLabel').innerText = (connectedRivalName || 'RIVAL').toUpperCase() + ' SCORE';
       document.getElementById('scoreDisplay').innerText = rivalScoreVal;
       document.getElementById('currentSectionLabel').innerText = rivalRemotePos.sec || 'RACING';
+
+      // Immediately snap camera behind rival's ball on spectate start
+      worldGroup.updateMatrixWorld(true);
+      camera.position.copy(
+        new THREE.Vector3(rivalBall.position.x, rivalBall.position.y + 4.3, rivalBall.position.z + 8.6)
+          .applyMatrix4(worldGroup.matrixWorld)
+      );
+      camera.lookAt(
+        new THREE.Vector3(rivalBall.position.x, rivalBall.position.y - 0.6, rivalBall.position.z - 18)
+          .applyMatrix4(worldGroup.matrixWorld)
+      );
     }
 
     function exitSpectateToSummary() {
@@ -1148,13 +1168,17 @@
           if (fallTimer >= 1.1) triggerGameOver();
         }
 
-        if (activeRoomCode && conn && conn.open && now - lastPosSendTime > 45) {
+        // Stream live position + velocity at ~30fps for zero-lag spectate sync
+        if (activeRoomCode && conn && conn.open && now - lastPosSendTime > 32) {
           lastPosSendTime = now;
           conn.send({
             type: 'pos',
-            x: Number(ball.position.x.toFixed(2)),
-            y: Number(ball.position.y.toFixed(2)),
-            z: Number(ball.position.z.toFixed(2)),
+            x: Number(ball.position.x.toFixed(3)),
+            y: Number(ball.position.y.toFixed(3)),
+            z: Number(ball.position.z.toFixed(3)),
+            vx: Number(ballVel.x.toFixed(3)),
+            vy: Number(ballVel.y.toFixed(3)),
+            spd: Number(speed.toFixed(3)),
             sec: document.getElementById('currentSectionLabel').innerText
           });
         }
@@ -1173,12 +1197,20 @@
 
         updateCameraPosition();
       } else if (isSpectating) {
-        rivalBall.position.x += (rivalRemotePos.x - rivalBall.position.x) * 0.28;
-        rivalBall.position.y += (rivalRemotePos.y - rivalBall.position.y) * 0.28;
-        rivalBall.position.z += (rivalRemotePos.z - rivalBall.position.z) * 0.28;
-        rivalBall.rotation.x -= 1.2 * dt;
+        // Extrapolate rival's exact X/Y/Z using network latency + velocity so X never lags behind curves
+        const packetAgeFrames = Math.min((now - (rivalRemotePos.ts || now)) / 16.6667, 6.0);
+        const predictedX = rivalRemotePos.x + (rivalRemotePos.vx || 0) * packetAgeFrames;
+        const predictedY = rivalRemotePos.y + (rivalRemotePos.vy || 0) * packetAgeFrames;
+        const predictedZ = rivalRemotePos.z - (rivalRemotePos.spd || 0.96) * packetAgeFrames;
 
-        if (rivalBall.position.z - 260 < cursorZ) spawnRandomSection();
+        rivalBall.position.x += (predictedX - rivalBall.position.x) * 0.55;
+        rivalBall.position.y += (predictedY - rivalBall.position.y) * 0.55;
+        rivalBall.position.z += (predictedZ - rivalBall.position.z) * 0.55;
+        rivalBall.rotation.x -= (rivalRemotePos.spd || 1.1) * 1.5 * dt;
+        rivalBall.rotation.z -= (rivalRemotePos.vx || 0) * 1.2 * dt;
+
+        // Keep generating sections ahead of rival's predicted Z
+        while (rivalBall.position.z - 260 < cursorZ) spawnRandomSection();
         while (floorTiles.length > 0 && floorTiles[0].endZ > rivalBall.position.z + 60) {
           const old = floorTiles.shift();
           if (old.mesh) worldGroup.remove(old.mesh);

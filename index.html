@@ -1,806 +1,825 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
- <meta charset="UTF-8" />
- <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
- <title>SLOPE // NEON ABYSS</title>
- <style>
- * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; font-family: 'Segoe UI', Roboto,
-Helvetica, Arial, sans-serif; }
- body { background: #020603; color: #00ff66; overflow: hidden; width: 100vw; height: 100vh; }
- canvas { display: block; width: 100%; height: 100%; }
- .selectable-code { user-select: text !important; -webkit-user-select: text !important; cursor: text; font-family: monospace;
-background: rgba(0,255,102,0.14); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(0,255,102,0.45); color: #00ff66; letterspacing: 2px; }
- #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: flex-start;
-pointer-events: none; z-index: 15; }
- .hud-box { background: rgba(3,12,6,0.88); border: 1.5px solid #00ff66; box-shadow: 0 0 12px rgba(0,255,102,0.3); padding: 8px 14px;
-border-radius: 8px; pointer-events: auto; }
- .score-label { font-size: 11px; letter-spacing: 1.5px; opacity: 0.85; }
- .score-val { font-size: 28px; font-weight: 800; text-shadow: 0 0 8px #00ff66; }
- .section-badge { font-size: 11px; font-weight: 800; color: #66ffaa; letter-spacing: 1px; margin-top: 2px; }
- #inGameCodeBox { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; }
- .mini-btn { background: #00ff66; color: #021006; border: none; border-radius: 5px; padding: 5px 10px; font-weight: 800; font-size:
-11px; cursor: pointer; }
- .mini-btn:active { transform: scale(0.95); }
- #pointToast { position: fixed; top: 22%; left: 50%; transform: translate(-50%,-50%) scale(0.8); font-size: 26px; font-weight: 900;
-color: #00ff66; text-shadow: 0 0 14px #00ff66; opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease;
-z-index: 15; }
- #pointToast.show { opacity: 1; transform: translate(-50%,-80%) scale(1.1); }
- #bottomCodeBar { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; align-items:
-center; gap: 8px; background: rgba(3,12,6,0.96); border: 1.5px solid #00ff66; padding: 8px 14px; border-radius: 999px; box-shadow: 0 0
-18px rgba(0,255,102,0.4); white-space: nowrap; }
- #sourceCodeBox { width: 100%; height: 210px; margin-top: 10px; background: #020804; color: #88ffbb; border: 1.5px solid #00ff66;
-border-radius: 8px; padding: 8px; font-family: monospace; font-size: 11px; resize: none; user-select: text !important; -webkit-userselect: text !important; }
- .overlay { position: fixed; inset: 0; background: rgba(2,7,4,0.91); backdrop-filter: blur(6px); display: flex; flex-direction:
-column; align-items: center; justify-content: flex-start; padding: 18px 18px 72px 18px; z-index: 20; overflow-y: auto; }
- .card { width: 100%; max-width: 420px; background: #051109; border: 2px solid #00ff66; box-shadow: 0 0 25px rgba(0,255,102,0.25);
-border-radius: 14px; padding: 18px; text-align: center; margin: auto 0; }
- h1 { font-size: 38px; letter-spacing: 5px; font-weight: 900; text-shadow: 0 0 15px #00ff66; margin-bottom: 4px; }
- .subtitle { font-size: 11px; color: #88ffbb; margin-bottom: 14px; letter-spacing: 1px; }
- .btn { width: 100%; padding: 12px; margin: 6px 0; border-radius: 8px; border: 1.5px solid #00ff66; background: #00ff66; color:
-#021006; font-weight: 800; font-size: 14px; letter-spacing: 1px; cursor: pointer; transition: 0.15s; }
- .btn.secondary { background: transparent; color: #00ff66; }
- .btn:active { transform: scale(0.98); }
- .row { display: flex; gap: 8px; margin-top: 8px; }
- input { width: 100%; padding: 10px; border-radius: 8px; border: 1.5px solid #00ff66; background: #030a06; color: #00ff66; fontsize: 14px; font-weight: 700; outline: none; user-select: text !important; -webkit-user-select: text !important; }
- input::placeholder { color: #2f7a4d; }
- .section { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(0,255,102,0.25); text-align: left; }
- .section-title { font-size: 12px; font-weight: 800; letter-spacing: 1px; margin-bottom: 8px; color: #88ffbb; display: flex;
-justify-content: space-between; align-items: center; }
- .code-banner { display: flex; justify-content: space-between; align-items: center; background: #030a06; border: 1px dashed #00ff66;
-padding: 10px 12px; border-radius: 8px; margin-top: 8px; }
- .code-text { font-size: 18px; font-weight: 900; letter-spacing: 3px; }
- .scroll-list { max-height: 125px; overflow-y: auto; margin-top: 6px; }
- .list-item { display: flex; justify-content: space-between; align-items: center; background: rgba(0,255,102,0.08); padding: 6px
-10px; border-radius: 6px; margin-bottom: 5px; font-size: 12px; }
- .list-item.me { border: 1px solid #00ff66; background: rgba(0,255,102,0.18); font-weight: 800; }
- .status-msg { font-size: 12px; color: #88ffbb; margin-top: 6px; min-height: 15px; }
- #touchControls { position: fixed; inset: 0; display: none; z-index: 5; }
- .touch-zone { flex: 1; height: 100%; }
- .hidden { display: none !important; }
- </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SLOPE // NEON ABYSS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { background: #020603; color: #00ff66; overflow: hidden; width: 100vw; height: 100vh; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .selectable-code { user-select: text !important; -webkit-user-select: text !important; cursor: text; font-family: monospace; background: rgba(0,255,102,0.14); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(0,255,102,0.45); color: #00ff66; letter-spacing: 2px; }
+    #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 15; }
+    .hud-box { background: rgba(3,12,6,0.88); border: 1.5px solid #00ff66; box-shadow: 0 0 12px rgba(0,255,102,0.3); padding: 8px 14px; border-radius: 8px; pointer-events: auto; }
+    .score-label { font-size: 11px; letter-spacing: 1.5px; opacity: 0.85; }
+    .score-val { font-size: 28px; font-weight: 800; text-shadow: 0 0 8px #00ff66; }
+    .section-badge { font-size: 11px; font-weight: 800; color: #66ffaa; letter-spacing: 1px; margin-top: 2px; }
+    #inGameCodeBox { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; }
+    .mini-btn { background: #00ff66; color: #021006; border: none; border-radius: 5px; padding: 5px 10px; font-weight: 800; font-size: 11px; cursor: pointer; }
+    .mini-btn:active { transform: scale(0.95); }
+    #pointToast { position: fixed; top: 22%; left: 50%; transform: translate(-50%,-50%) scale(0.8); font-size: 26px; font-weight: 900; color: #00ff66; text-shadow: 0 0 14px #00ff66; opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 15; }
+    #pointToast.show { opacity: 1; transform: translate(-50%,-80%) scale(1.1); }
+    #bottomCodeBar { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 8px; background: rgba(3,12,6,0.96); border: 1.5px solid #00ff66; padding: 8px 14px; border-radius: 999px; box-shadow: 0 0 18px rgba(0,255,102,0.4); white-space: nowrap; }
+    #sourceCodeBox { width: 100%; height: 210px; margin-top: 10px; background: #020804; color: #88ffbb; border: 1.5px solid #00ff66; border-radius: 8px; padding: 8px; font-family: monospace; font-size: 11px; resize: none; user-select: text !important; -webkit-user-select: text !important; }
+    .overlay { position: fixed; inset: 0; background: rgba(2,7,4,0.91); backdrop-filter: blur(6px); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 18px 18px 72px 18px; z-index: 20; overflow-y: auto; }
+    .card { width: 100%; max-width: 420px; background: #051109; border: 2px solid #00ff66; box-shadow: 0 0 25px rgba(0,255,102,0.25); border-radius: 14px; padding: 18px; text-align: center; margin: auto 0; }
+    h1 { font-size: 38px; letter-spacing: 5px; font-weight: 900; text-shadow: 0 0 15px #00ff66; margin-bottom: 4px; }
+    .subtitle { font-size: 11px; color: #88ffbb; margin-bottom: 14px; letter-spacing: 1px; }
+    .btn { width: 100%; padding: 12px; margin: 6px 0; border-radius: 8px; border: 1.5px solid #00ff66; background: #00ff66; color: #021006; font-weight: 800; font-size: 14px; letter-spacing: 1px; cursor: pointer; transition: 0.15s; }
+    .btn.secondary { background: transparent; color: #00ff66; }
+    .btn:active { transform: scale(0.98); }
+    .row { display: flex; gap: 8px; margin-top: 8px; }
+    input { width: 100%; padding: 10px; border-radius: 8px; border: 1.5px solid #00ff66; background: #030a06; color: #00ff66; font-size: 14px; font-weight: 700; outline: none; user-select: text !important; -webkit-user-select: text !important; }
+    input::placeholder { color: #2f7a4d; }
+    .section { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(0,255,102,0.25); text-align: left; }
+    .section-title { font-size: 12px; font-weight: 800; letter-spacing: 1px; margin-bottom: 8px; color: #88ffbb; display: flex; justify-content: space-between; align-items: center; }
+    .code-banner { display: flex; justify-content: space-between; align-items: center; background: #030a06; border: 1px dashed #00ff66; padding: 10px 12px; border-radius: 8px; margin-top: 8px; }
+    .code-text { font-size: 18px; font-weight: 900; letter-spacing: 3px; }
+    .scroll-list { max-height: 125px; overflow-y: auto; margin-top: 6px; }
+    .list-item { display: flex; justify-content: space-between; align-items: center; background: rgba(0,255,102,0.08); padding: 6px 10px; border-radius: 6px; margin-bottom: 5px; font-size: 12px; }
+    .list-item.me { border: 1px solid #00ff66; background: rgba(0,255,102,0.18); font-weight: 800; }
+    .status-msg { font-size: 12px; color: #88ffbb; margin-top: 6px; min-height: 15px; }
+    #touchControls { position: fixed; inset: 0; display: none; z-index: 5; }
+    .touch-zone { flex: 1; height: 100%; }
+    .hidden { display: none !important; }
+  </style>
 </head>
 <body>
- <div id="hud" class="hidden">
- <div class="hud-box">
- <div class="score-label">SECTIONS CLEARED</div>
- <div class="score-val" id="scoreDisplay">0</div>
- <div class="section-badge" id="currentSectionLabel">ENTRY TUNNEL</div>
- <div id="inGameCodeBox">
- <span>CODE:</span>
- <strong id="hudRoomCode" class="selectable-code" onclick="selectElementText(this)">SOLO</strong>
- <button class="mini-btn" id="hudCopyBtn" onclick="copyCurrentCode(this)">COPY</button>
- </div>
- </div>
- <div class="hud-box" id="rivalHud" style="display:none; text-align:right;">
- <div class="score-label" id="rivalName">RIVAL</div>
- <div class="score-val" id="rivalScore" style="color:#ff1133; text-shadow:0 0 8px #ff1133;">0</div>
- <div style="font-size:11px; color:#ff6677;" id="rivalStatus">RACING</div>
- </div>
- </div>
- <div id="pointToast">+1 SECTION</div>
- <div id="touchControls">
- <div class="touch-zone" id="leftZone"></div>
- <div class="touch-zone" id="rightZone"></div>
- </div>
- <div class="overlay" id="menuOverlay">
- <div class="card">
- <h1>SLOPE</h1>
- <div class="subtitle">NEON ABYSS // FINAL EDITION</div>
- <input type="text" id="playerNameInput" placeholder="Your Nickname (e.g. NeonKing)" maxlength="14" />
- <button class="btn" style="margin-top:10px;" onclick="startSolo()">PLAY SOLO</button>
- <div class="section">
- <div class="section-title">
- <span>GLOBAL LEADERBOARD</span>
- <span id="lbSyncBadge" style="font-size:10px; opacity:0.8;">LIVE</span>
- </div>
- <div class="scroll-list" id="menuLeaderboard"></div>
- </div>
- <div class="section">
- <div class="section-title">MULTIPLAYER ROOMS</div>
- <button class="btn secondary" onclick="hostRoom()">CREATE ROOM CODE</button>
- <div id="hostCodeArea" class="code-banner hidden">
- <span class="code-text selectable-code" id="generatedCode" onclick="selectElementText(this)">------</span>
- <button class="mini-btn" onclick="copyCurrentCode(this)">COPY CODE</button>
- </div>
- <div class="row">
- <input type="text" id="joinCodeInput" placeholder="ENTER 6-DIGIT CODE" maxlength="6" style="text-transform:uppercase;" />
- <button class="btn" style="width:auto; padding:0 18px; margin:0;" onclick="joinRoom()">JOIN</button>
- </div>
- <div class="status-msg" id="mpStatus"></div>
- </div>
- <div class="section">
- <div class="section-title">FRIENDS LIST</div>
- <div class="row">
- <input type="text" id="friendNameInput" placeholder="Add friend's nickname..." maxlength="16" />
- <button class="btn secondary" style="width:auto; padding:0 14px; margin:0;" onclick="addFriend()">+ ADD</button>
- </div>
- <div class="scroll-list" id="friendList" style="max-height:85px;"></div>
- </div>
- </div>
- </div>
- <div class="overlay hidden" id="gameOverOverlay">
- <div class="card">
- <h1 style="color:#ff1133; text-shadow:0 0 15px #ff1133; font-size:34px;">CRASHED</h1>
- <div class="subtitle" id="matchResultText">RUN COMPLETE</div>
- <div style="margin: 10px 0;">
- <div class="score-label">SECTIONS CROSSED</div>
- <div class="score-val" id="finalScore" style="font-size:44px;">0</div>
- <div style="font-size:13px; color:#88ffbb; margin-top:4px;">YOUR BEST: <span id="bestScore">0</span></div>
- </div>
- <div id="gameOverCodeBox" class="code-banner hidden" style="margin-bottom:10px;">
- <span style="font-size:13px;">ROOM: <strong id="overRoomCode" class="selectable-code" onclick="selectElementText(this)">------
-</strong></span>
- <button class="mini-btn" onclick="copyCurrentCode(this)">COPY CODE</button>
- </div>
- <div class="section" style="margin-top:8px; padding-top:8px;">
- <div class="section-title">
- <span>GLOBAL TOP 10</span>
- <span id="overLbStatus" style="font-size:10px;">LIVE</span>
- </div>
- <div class="scroll-list" id="overLeaderboard" style="max-height:115px;"></div>
- </div>
- <button class="btn" style="margin-top:10px;" onclick="restartGame()">PLAY AGAIN</button>
- <button class="btn secondary" onclick="returnToMenu()">MAIN MENU</button>
- </div>
- </div>
- <div class="overlay hidden" id="sourceOverlay" style="z-index: 45;">
- <div class="card">
- <h1 style="font-size:24px; letter-spacing:2px;">HTML SOURCE CODE</h1>
- <div class="subtitle">ALL CODE SELECTED — COPY & PASTE INTO GITHUB</div>
- <textarea id="sourceCodeBox" readonly></textarea>
- <div class="row" style="margin-top:10px;">
- <button class="btn secondary" style="margin:0;" onclick="selectAllHtmlSource()">SELECT ALL</button>
- <button class="btn" style="margin:0;" onclick="copyAllHtmlSource(this)">COPY HTML</button>
- </div>
- <button class="btn secondary" style="margin-top:8px;" onclick="closeSourceModal()">CLOSE</button>
- </div>
- </div>
- <div id="bottomCodeBar">
- <button class="mini-btn" onclick="openSourceModal(true)">SELECT ALL HTML</button>
- <button class="mini-btn" onclick="copyAllHtmlSource(this)">COPY HTML CODE</button>
- </div>
- <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
- <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
- <script>
- function getFullHtmlString() {
- const clone = document.documentElement.cloneNode(true);
- const canvas = clone.querySelector('canvas');
- if (canvas) canvas.remove();
- const box = clone.querySelector('#sourceCodeBox');
- if (box) box.value = '';
- const overlay = clone.querySelector('#sourceOverlay');
- if (overlay) overlay.classList.add('hidden');
- return '<!DOCTYPE html>\n' + clone.outerHTML;
- }
- function openSourceModal(autoSelect = false) {
- isPlaying = false; isFalling = false;
- document.getElementById('touchControls').style.display = 'none';
- const box = document.getElementById('sourceCodeBox');
- box.value = getFullHtmlString();
- document.getElementById('sourceOverlay').classList.remove('hidden');
- if (autoSelect) selectAllHtmlSource();
- }
- function closeSourceModal() {
- document.getElementById('sourceOverlay').classList.add('hidden');
- if (!document.getElementById('hud').classList.contains('hidden') &&
-document.getElementById('gameOverOverlay').classList.contains('hidden')) {
- isPlaying = true;
- document.getElementById('touchControls').style.display = 'flex';
- lastFrameTime = performance.now();
- }
- }
- function selectAllHtmlSource() {
- const box = document.getElementById('sourceCodeBox');
- if (!box.value) box.value = getFullHtmlString();
- box.focus(); box.select(); box.setSelectionRange(0, box.value.length);
- }
- function copyAllHtmlSource(btn) {
- const fullCode = getFullHtmlString();
- if (navigator.clipboard && navigator.clipboard.writeText) {
- navigator.clipboard.writeText(fullCode).catch(() => { openSourceModal(true); document.execCommand('copy'); });
- } else { openSourceModal(true); document.execCommand('copy'); }
- const old = btn.innerText; btn.innerText = 'COPIED HTML!';
- setTimeout(() => btn.innerText = old, 1400);
- }
- let bestScore = parseInt(localStorage.getItem('slope_final_best_v3') || '0', 10);
- let friends = JSON.parse(localStorage.getItem('slope_friends') || '[]');
- let playerName = localStorage.getItem('slope_name') || 'Player' + Math.floor(100 + Math.random() * 900);
- document.getElementById('playerNameInput').value = playerName;
- let activeRoomCode = '', peer = null, conn = null, isMultiplayer = false, rivalScoreVal = 0, rivalAlive = true;
- const GLOBAL_LB_BUCKET = 'https://kvdb.io/8vQ4xP9mK2nL7wR5tY3zB1/slope_final_empty_v3';
- let globalScores = [];
- function mergeAndSortLeaderboard(entries) {
- const map = new Map();
- for (const item of entries) {
- if (!item || !item.name) continue;
- const cleanName = String(item.name).trim().slice(0, 14);
- const val = parseInt(item.score, 10) || 0;
- if (val <= 0) continue;
- if (!map.has(cleanName) || val > map.get(cleanName)) map.set(cleanName, val);
- }
- if (bestScore > 0) {
- const prev = map.get(playerName) || 0;
- if (bestScore > prev) map.set(playerName, bestScore);
- }
- return Array.from(map.entries()).map(([name, score]) => ({ name, score })).sort((a, b) => b.score - a.score).slice(0, 10);
- }
- function renderLeaderboards() {
- globalScores = mergeAndSortLeaderboard(globalScores);
- let html = '';
- if (globalScores.length === 0) {
- html = '<div style="font-size:12px; opacity:0.65; padding:8px; text-align:center;">No scores yet — finish a run to claim #1!</
-div>';
- } else {
- html = globalScores.map((entry, idx) => {
- const isMe = entry.name.toLowerCase() === playerName.toLowerCase();
- return `<div class="list-item ${isMe ? 'me' : ''}"><span>#${idx + 1} &nbsp; ${entry.name}</span><span>${entry.score} PTS</
-span></div>`;
- }).join('');
- }
- document.getElementById('menuLeaderboard').innerHTML = html;
- document.getElementById('overLeaderboard').innerHTML = html;
- }
- async function fetchGlobalLeaderboard() {
- try {
- const res = await fetch(GLOBAL_LB_BUCKET, { cache: 'no-store' });
- if (res.ok) {
- const remote = await res.json();
- if (Array.isArray(remote)) { globalScores = mergeAndSortLeaderboard([...globalScores, ...remote]); renderLeaderboards(); }
- }
- document.getElementById('lbSyncBadge').innerText = 'GLOBAL LIVE';
- } catch (e) { document.getElementById('lbSyncBadge').innerText = 'TOP 10'; }
- }
- async function submitScoreToGlobalLeaderboard(newScore) {
- savePlayerName();
- if (newScore > 0) globalScores.push({ name: playerName, score: newScore });
- renderLeaderboards();
- document.getElementById('overLbStatus').innerText = 'UPDATING...';
- try {
- const res = await fetch(GLOBAL_LB_BUCKET, { cache: 'no-store' });
- let merged = [...globalScores];
- if (res.ok) { const remote = await res.json(); if (Array.isArray(remote)) merged = [...merged, ...remote]; }
- globalScores = mergeAndSortLeaderboard(merged);
- renderLeaderboards();
- if (globalScores.length > 0) {
- await fetch(GLOBAL_LB_BUCKET, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body:
-JSON.stringify(globalScores) });
- }
- document.getElementById('overLbStatus').innerText = 'GLOBAL SYNCED';
- } catch (e) { document.getElementById('overLbStatus').innerText = 'SAVED'; }
- }
- renderLeaderboards();
- fetchGlobalLeaderboard();
- function selectElementText(el) {
- const range = document.createRange(); range.selectNodeContents(el);
- const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
- }
- function copyCurrentCode(btn) {
- if (!activeRoomCode) return;
- if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(activeRoomCode).catch(() => {});
- const codeEl = document.getElementById('hudRoomCode');
- if (codeEl && !document.getElementById('hud').classList.contains('hidden')) selectElementText(codeEl);
- const old = btn.innerText; btn.innerText = 'COPIED!';
- setTimeout(() => btn.innerText = old, 1200);
- }
- function renderFriends() {
- const list = document.getElementById('friendList');
- if (friends.length === 0) { list.innerHTML = '<div style="font-size:12px; opacity:0.6; padding:4px;">No friends added yet.</
-div>'; return; }
- list.innerHTML = friends.map((f, i) => `<div class="list-item"><span>● ${f}</span><div><button class="mini-btn"
-onclick="inviteFriend('${f}')">INVITE</button><button class="mini-btn" style="background:#ff1133; color:#fff;" onclick="removeFriend($
-{i})">X</button></div></div>`).join('');
- }
- function addFriend() {
- const input = document.getElementById('friendNameInput'); const name = input.value.trim();
- if (!name || friends.includes(name)) return;
- friends.push(name); localStorage.setItem('slope_friends', JSON.stringify(friends)); input.value = ''; renderFriends();
- }
- function removeFriend(idx) { friends.splice(idx, 1); localStorage.setItem('slope_friends', JSON.stringify(friends));
-renderFriends(); }
- function inviteFriend(friendName) { if (!activeRoomCode) hostRoom(() => copyInviteText(friendName)); else
-copyInviteText(friendName); }
- function copyInviteText(friendName) {
- const msg = `Hey ${friendName}! Join my Slope game with code: ${activeRoomCode}`;
- if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
- setStatus(`Copied invite for ${friendName}!`);
- }
- function setStatus(msg) { document.getElementById('mpStatus').innerText = msg; }
- renderFriends();
- function generateCode() {
- const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let res = '';
- for (let i = 0; i < 6; i++) res += chars[Math.floor(Math.random() * chars.length)];
- return res;
- }
- function savePlayerName() {
- const val = document.getElementById('playerNameInput').value.trim();
- if (val) { playerName = val; localStorage.setItem('slope_name', playerName); }
- }
- function ensureRoomCode() {
- if (!activeRoomCode) {
- activeRoomCode = generateCode();
- if (peer) peer.destroy();
- peer = new Peer('SLOPE-FINAL-' + activeRoomCode);
- peer.on('connection', (connection) => { conn = connection; isMultiplayer = true;
-document.getElementById('rivalHud').style.display = 'block'; setupConnection(); });
- }
- document.getElementById('hudRoomCode').innerText = activeRoomCode;
- document.getElementById('overRoomCode').innerText = activeRoomCode;
- }
- function hostRoom(callback) {
- savePlayerName(); if (peer) peer.destroy(); activeRoomCode = generateCode(); setStatus('Creating room...');
- peer = new Peer('SLOPE-FINAL-' + activeRoomCode);
- peer.on('open', () => { document.getElementById('generatedCode').innerText = activeRoomCode;
-document.getElementById('hostCodeArea').classList.remove('hidden'); setStatus('Waiting for friend to join...'); if (callback)
-callback(); });
- peer.on('connection', (connection) => { conn = connection; setupConnection(); setStatus('Friend connected! Starting...');
-setTimeout(() => beginRun(true), 600); });
- peer.on('error', () => setStatus('Code collision, tap Create again.'));
- }
- function joinRoom() {
- savePlayerName();
- const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
- if (code.length !== 6) { setStatus('Enter a valid 6-character code.'); return; }
- if (peer) peer.destroy(); activeRoomCode = code; setStatus('Connecting to ' + code + '...');
- peer = new Peer();
- peer.on('open', () => {
- conn = peer.connect('SLOPE-FINAL-' + activeRoomCode); setupConnection();
- conn.on('open', () => { setStatus('Connected! Launching...'); setTimeout(() => beginRun(true), 500); });
- });
- peer.on('error', () => setStatus('Room not found. Check code.'));
- }
- function setupConnection() {
- conn.on('data', (data) => {
- if (data.type === 'hello') document.getElementById('rivalName').innerText = data.name.toUpperCase();
- else if (data.type === 'score') { rivalScoreVal = data.score; document.getElementById('rivalScore').innerText =
-rivalScoreVal; }
- else if (data.type === 'crash') { rivalAlive = false; rivalScoreVal = data.score;
-document.getElementById('rivalScore').innerText = rivalScoreVal; document.getElementById('rivalStatus').innerText = 'CRASHED';
-checkMultiplayerWinner(); }
- else if (data.type === 'restart') beginRun(true);
- });
- conn.on('open', () => conn.send({ type: 'hello', name: playerName }));
- }
- const scene = new THREE.Scene();
- scene.fog = new THREE.FogExp2(0x020603, 0.0032);
- const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 420);
- const renderer = new THREE.WebGLRenderer({ antialias: true });
- renderer.setSize(window.innerWidth, window.innerHeight);
- renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
- document.body.appendChild(renderer.domElement);
- const worldGroup = new THREE.Group();
- worldGroup.rotation.x = -0.24;
- scene.add(worldGroup);
- const greenSurfaceMat = new THREE.MeshBasicMaterial({ color: 0x051c0c });
- const greenRoofMat = new THREE.MeshBasicMaterial({ color: 0x062410 });
- const greenWallMat = new THREE.MeshBasicMaterial({ color: 0x04180b });
- const greenBrightWire = new THREE.LineBasicMaterial({ color: 0x00ff66 });
- const greenPillarMat = new THREE.MeshBasicMaterial({ color: 0x05200e });
- const greenPillarWire = new THREE.LineBasicMaterial({ color: 0x00ff66 });
- const redHazardMat = new THREE.MeshBasicMaterial({ color: 0xff1133 });
- const redHazardWire = new THREE.LineBasicMaterial({ color: 0xff6677 });
- const ballRadius = 0.65;
- const ballGeo = new THREE.SphereGeometry(ballRadius, 16, 16);
- const ball = new THREE.Mesh(ballGeo, new THREE.MeshBasicMaterial({ color: 0x00ff66 }));
- ball.add(new THREE.LineSegments(new THREE.WireframeGeometry(ballGeo), new THREE.LineBasicMaterial({ color: 0x99ffbb })));
- worldGroup.add(ball);
- let floorTiles = [], decorMeshes = [], obstacles = [], sectionGates = [];
- let isPlaying = false, isFalling = false, fallTimer = 0;
- let score = 0, speed = 0.96, ballVel = { x: 0, y: 0 }, moveLeft = false, moveRight = false;
- let cursorZ = 0, cursorX = 0, cursorY = 0, lastSectionType = '', lastFrameTime = performance.now();
- function showPointToast(sectionLabel) {
- const toast = document.getElementById('pointToast');
- toast.innerText = `+1 ${sectionLabel}`;
- toast.classList.add('show');
- setTimeout(() => toast.classList.remove('show'), 700);
- }
- function addFloor(x, y, startZ, length, width, sectionName, matOverride = null) {
- const thickness = 1.0;
- const geo = new THREE.BoxGeometry(width, thickness, length);
- const mesh = new THREE.Mesh(geo, matOverride || greenSurfaceMat);
- mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), greenBrightWire));
- mesh.position.set(x, y - thickness / 2, startZ - length / 2);
- worldGroup.add(mesh);
- floorTiles.push({ mesh, x, y, startZ, endZ: startZ - length, w: width, isRamp: false, sectionName });
- }
- function addLaunchRamp(x, y, startZ, length, width, rampHeight, sectionName, launchVelY = 0.25) {
- const shape = new THREE.Shape();
- shape.moveTo(0, 0); shape.lineTo(length, 0); shape.lineTo(length, rampHeight); shape.closePath();
- const geo = new THREE.ExtrudeGeometry(shape, { steps: 1, depth: width, bevelEnabled: false });
- geo.rotateY(Math.PI / 2); geo.translate(-width / 2, 0, 0);
- const mesh = new THREE.Mesh(geo, greenSurfaceMat);
- mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), greenBrightWire));
- mesh.position.set(x, y, startZ);
- worldGroup.add(mesh); decorMeshes.push(mesh);
- floorTiles.push({ mesh: null, x, y, startZ, endZ: startZ - length, w: width, isRamp: true, rampHeight, launchVelY,
-sectionName });
- }
- function addRedBlock(x, y, z, w, h, d) {
- const geo = new THREE.BoxGeometry(w, h, d);
- const mesh = new THREE.Mesh(geo, redHazardMat);
- mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), redHazardWire));
- mesh.position.set(x, y + h / 2, z);
- worldGroup.add(mesh);
- obstacles.push({ mesh, x, y, z, w, h, d });
- }
- // Pillars pushed far out (28 to 88 units away) so you can never land on them!
- function spawnSidePillars(centerX, centerY, startZ, length) {
- const stepZ = 18;
- const depthBands = [
- { minDist: 28.0, maxDist: 38.0, topOffset: 16 },
- { minDist: 44.0, maxDist: 62.0, topOffset: 25 },
- { minDist: 68.0, maxDist: 92.0, topOffset: 36 }
- ];
- for (let zOff = 4; zOff < length; zOff += stepZ) {
- for (const band of depthBands) {
- for (const side of [-1, 1]) {
- if (Math.random() < 0.25) continue;
- const distFromTrack = band.minDist + Math.random() * (band.maxDist - band.minDist);
- const px = centerX + side * distFromTrack;
- const pz = startZ - zOff - (Math.random() - 0.5) * 10;
- const pw = 3.8 + Math.random() * 3.5;
- const pd = 3.8 + Math.random() * 3.5;
- const ph = 70 + Math.random() * 35;
- const geo = new THREE.BoxGeometry(pw, ph, pd);
- const pillar = new THREE.Mesh(geo, greenPillarMat);
- pillar.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), greenPillarWire));
- pillar.position.set(px, centerY + band.topOffset - ph / 2, pz);
- worldGroup.add(pillar); decorMeshes.push(pillar);
- }
- }
- }
- }
- function addSectionGate(x, y, z, completedSectionName) {
- const archW = 12.6, archH = 6.2;
- const group = new THREE.Group(); group.position.set(x, y, z);
- const postGeo = new THREE.BoxGeometry(0.4, archH, 0.4);
- const topGeo = new THREE.BoxGeometry(archW + 0.4, 0.4, 0.4);
- const leftPost = new THREE.LineSegments(new THREE.EdgesGeometry(postGeo), greenBrightWire); leftPost.position.set(-archW / 2,
-archH / 2, 0);
- const rightPost = new THREE.LineSegments(new THREE.EdgesGeometry(postGeo), greenBrightWire); rightPost.position.set(archW / 2,
-archH / 2, 0);
- const topBar = new THREE.LineSegments(new THREE.EdgesGeometry(topGeo), greenBrightWire); topBar.position.set(0, archH, 0);
- group.add(leftPost, rightPost, topBar); worldGroup.add(group); decorMeshes.push(group);
- sectionGates.push({ z, sectionName: completedSectionName, scored: false });
- }
- function finishSectionStandard(width, sectionName, rampHeight = 2.6) {
- const rampLen = 12;
- addLaunchRamp(cursorX, cursorY, cursorZ, rampLen, width, rampHeight, sectionName, 0.24);
- cursorZ -= rampLen;
- const hopGap = 16;
- const shiftDir = Math.random() < 0.5 ? -1 : 1;
- const lateralShift = (2.5 + Math.random() * 3.0) * shiftDir;
- cursorZ -= hopGap; cursorX += lateralShift;
- const landLen = 22;
- addFloor(cursorX, cursorY, cursorZ, landLen, 12.6, sectionName);
- addSectionGate(cursorX, cursorY, cursorZ - landLen + 2, sectionName);
- spawnSidePillars(cursorX, cursorY, cursorZ, landLen);
- cursorZ -= landLen;
- }
- function buildMegaDropSection() {
- const name = 'MEGA ABYSS DROP';
- const runwayLen = 28, width = 12.6;
- addFloor(cursorX, cursorY, cursorZ, runwayLen, width, name);
- spawnSidePillars(cursorX, cursorY, cursorZ, runwayLen);
- cursorZ -= runwayLen;
- const rampLen = 12;
- addLaunchRamp(cursorX, cursorY, cursorZ, rampLen, width, 2.8, name, 0.27);
- cursorZ -= rampLen;
- const megaAirDistance = 74, megaVerticalDrop = 30;
- const shiftDir = Math.random() < 0.5 ? -1 : 1;
- const lateralShift = (3.5 + Math.random() * 3.0) * shiftDir;
- spawnSidePillars(cursorX + lateralShift * 0.5, cursorY - megaVerticalDrop * 0.5, cursorZ, megaAirDistance);
- cursorZ -= megaAirDistance; cursorY -= megaVerticalDrop; cursorX += lateralShift;
- const catchLen = 68, catchWidth = 16.0;
- addFloor(cursorX, cursorY, cursorZ, catchLen, catchWidth, name);
- addSectionGate(cursorX, cursorY, cursorZ - catchLen + 4, name);
- spawnSidePillars(cursorX, cursorY, cursorZ, catchLen);
- cursorZ -= catchLen;
- }
- // Tunnel with SOLID green walls, rideable roof, skinny side ramps, and red floor edge liners
- function appendTunnelSegment(tunnelLen, tunnelW, sectionName, extraInteriorObstacles = true, allowRoofRamps = true) {
- const tunnelH = 5.4;
- const centerZ = cursorZ - tunnelLen / 2;
- addFloor(cursorX, cursorY, cursorZ, tunnelLen, tunnelW, sectionName);
- spawnSidePillars(cursorX, cursorY, cursorZ, tunnelLen);
- const roofSurfaceY = cursorY + tunnelH + 1.0;
- addFloor(cursorX, roofSurfaceY, cursorZ, tunnelLen, tunnelW + 0.8, sectionName + ' ROOF', greenRoofMat);
- if (allowRoofRamps) {
- const sideRampW = 2.0, sideRampLen = 22, sideRampStartZ = cursorZ + 12;
- const leftRampX = cursorX - tunnelW / 2 + sideRampW / 2 + 0.1;
- const rightRampX = cursorX + tunnelW / 2 - sideRampW / 2 - 0.1;
- addLaunchRamp(leftRampX, cursorY, sideRampStartZ, sideRampLen, sideRampW, tunnelH + 1.15, sectionName + ' ROOF', 0.21);
- addLaunchRamp(rightRampX, cursorY, sideRampStartZ, sideRampLen, sideRampW, tunnelH + 1.15, sectionName + ' ROOF', 0.21);
- }
- // SOLID green side walls (not just wireframe!)
- const wallThickness = 0.55;
- const wallGeo = new THREE.BoxGeometry(wallThickness, tunnelH + 1.0, tunnelLen);
- const leftWall = new THREE.Mesh(wallGeo, greenWallMat);
- leftWall.add(new THREE.LineSegments(new THREE.EdgesGeometry(wallGeo), greenBrightWire));
- leftWall.position.set(cursorX - tunnelW / 2 - wallThickness / 2, cursorY + (tunnelH + 1.0) / 2, centerZ);
- const rightWall = new THREE.Mesh(wallGeo, greenWallMat);
- rightWall.add(new THREE.LineSegments(new THREE.EdgesGeometry(wallGeo), greenBrightWire));
- rightWall.position.set(cursorX + tunnelW / 2 + wallThickness / 2, cursorY + (tunnelH + 1.0) / 2, centerZ);
- worldGroup.add(leftWall, rightWall);
- decorMeshes.push(leftWall, rightWall);
- const ribSpacing = 14;
- for (let zOff = 0; zOff <= tunnelLen; zOff += ribSpacing) {
- const zPos = cursorZ - zOff;
- const ribGeo = new THREE.BoxGeometry(tunnelW, tunnelH, 0.35);
- const ribEdges = new THREE.LineSegments(new THREE.EdgesGeometry(ribGeo), greenBrightWire);
- ribEdges.position.set(cursorX, cursorY + tunnelH / 2, zPos);
- worldGroup.add(ribEdges); decorMeshes.push(ribEdges);
- }
- const linerW = 1.05, linerH = 1.65;
- const linerStartZ = allowRoofRamps ? (cursorZ - 12) : cursorZ;
- const linerD = Math.max(10, tunnelLen - (allowRoofRamps ? 14 : 2));
- const linerCenterZ = linerStartZ - linerD / 2;
- addRedBlock(cursorX - tunnelW / 2 + linerW / 2 + 0.15, cursorY, linerCenterZ, linerW, linerH, linerD);
- addRedBlock(cursorX + tunnelW / 2 - linerW / 2 - 0.15, cursorY, linerCenterZ, linerW, linerH, linerD);
- if (extraInteriorObstacles) {
- const safeInnerW = tunnelW - linerW * 2 - 2.6;
- for (let zOff = 24; zOff <= tunnelLen - 20; zOff += 26) {
- const obsW = 2.3;
- const obsX = cursorX + (Math.random() - 0.5) * (safeInnerW - obsW);
- addRedBlock(obsX, cursorY, cursorZ - zOff, obsW, 1.85, 1.85);
- }
- for (let zOff = 30; zOff <= tunnelLen - 22; zOff += 34) {
- const roofObsX = cursorX + (Math.random() - 0.5) * (tunnelW - 4.0);
- addRedBlock(roofObsX, roofSurfaceY, cursorZ - zOff, 2.4, 1.7, 1.7);
- }
- }
- cursorZ -= tunnelLen;
- }
- function buildStartingTunnel() {
- appendTunnelSegment(115, 13.8, 'ENTRY TUNNEL', false, false);
- }
- function buildWindyBridgeSection() {
- const name = 'WINDY BRIDGE';
- const segmentCount = 22, segLen = 5.2, bridgeWidth = 5.0;
- const direction = Math.random() < 0.5 ? 1 : -1;
- const waveAmp = 5.2;
- spawnSidePillars(cursorX, cursorY, cursorZ, segmentCount * segLen);
- for (let i = 0; i < segmentCount; i++) {
- const progress = i / segmentCount;
- const waveOffset = Math.sin(progress * Math.PI * 2) * waveAmp * direction;
- addFloor(cursorX + waveOffset, cursorY, cursorZ, segLen + 0.5, bridgeWidth, name);
- cursorZ -= segLen;
- }
- finishSectionStandard(bridgeWidth + 1.0, name, 2.5);
- }
- function buildTunnelSection() {
- const name = 'NEON TUNNEL';
- const approachLen = 16, tunnelLen = 86, tunnelW = 14.0;
- addFloor(cursorX, cursorY, cursorZ, approachLen, tunnelW, name);
- spawnSidePillars(cursorX, cursorY, cursorZ, approachLen);
- cursorZ -= approachLen;
- appendTunnelSegment(tunnelLen, tunnelW, name, true, true);
- finishSectionStandard(tunnelW, name, 2.6);
- }
- function buildSplitGauntletTunnelSection() {
- const name = 'SPLIT GAUNTLET + TUNNEL';
- const deckLen = 46, width = 14.0;
- addFloor(cursorX, cursorY, cursorZ, deckLen, width, name);
- spawnSidePillars(cursorX, cursorY, cursorZ, deckLen);
- const sideBlockW = 3.8, zPair1 = cursorZ - 13;
- addRedBlock(cursorX - (width / 2 - sideBlockW / 2), cursorY, zPair1, sideBlockW, 2.0, 2.2);
- addRedBlock(cursorX + (width / 2 - sideBlockW / 2), cursorY, zPair1, sideBlockW, 2.0, 2.2);
- addRedBlock(cursorX, cursorY, cursorZ - 26, 3.6, 2.0, 2.2);
- cursorZ -= deckLen;
- appendTunnelSegment(72, width, name, false, true);
- finishSectionStandard(width, name, 2.6);
- }
- function buildSlalomSection() {
- const name = 'NEON SLALOM';
- const len = 76, width = 11.8;
- addFloor(cursorX, cursorY, cursorZ, len, width, name);
- spawnSidePillars(cursorX, cursorY, cursorZ, len);
- for (let zOff = 18; zOff <= len - 18; zOff += 22) {
- const obsW = 2.6;
- const obsX = cursorX + (Math.random() - 0.5) * (width - obsW - 2.0);
- addRedBlock(obsX, cursorY, cursorZ - zOff, obsW, 1.9, 1.8);
- }
- cursorZ -= len;
- finishSectionStandard(width, name, 2.6);
- }
- function spawnRandomSection() {
- const choices = ['BRIDGE', 'TUNNEL', 'SPLIT_TUNNEL', 'SLALOM', 'MEGA_DROP'];
- let pick = choices[Math.floor(Math.random() * choices.length)];
- if (pick === lastSectionType) pick = choices[(choices.indexOf(pick) + 1) % choices.length];
- lastSectionType = pick;
- if (pick === 'BRIDGE') buildWindyBridgeSection();
- else if (pick === 'TUNNEL') buildTunnelSection();
- else if (pick === 'SPLIT_TUNNEL') buildSplitGauntletTunnelSection();
- else if (pick === 'SLALOM') buildSlalomSection();
- else buildMegaDropSection();
- }
- function updateCameraPosition() {
- worldGroup.updateMatrixWorld(true);
- const localCamPos = new THREE.Vector3(ball.position.x, ball.position.y + 4.3, ball.position.z + 8.6);
- const localLookTarget = new THREE.Vector3(ball.position.x, ball.position.y - 0.6, ball.position.z - 18);
- const worldCamPos = localCamPos.applyMatrix4(worldGroup.matrixWorld);
- const worldLookTarget = localLookTarget.applyMatrix4(worldGroup.matrixWorld);
- camera.position.x = worldCamPos.x;
- camera.position.y += (worldCamPos.y - camera.position.y) * (isFalling ? 0.35 : 0.25);
- camera.position.z = worldCamPos.z;
- camera.lookAt(worldLookTarget);
- }
- function resetWorld() {
- floorTiles.forEach(t => { if (t.mesh) worldGroup.remove(t.mesh); });
- decorMeshes.forEach(m => worldGroup.remove(m));
- obstacles.forEach(o => worldGroup.remove(o.mesh));
- floorTiles = []; decorMeshes = []; obstacles = []; sectionGates = [];
- cursorZ = 6; cursorX = 0; cursorY = 0; score = 0; speed = 0.96;
- ballVel = { x: 0, y: 0 }; lastSectionType = ''; isFalling = false; fallTimer = 0;
- lastFrameTime = performance.now();
- document.getElementById('scoreDisplay').innerText = '0';
- document.getElementById('currentSectionLabel').innerText = 'ENTRY TUNNEL';
- buildStartingTunnel();
- for (let i = 0; i < 6; i++) spawnRandomSection();
- ball.position.set(0, ballRadius, 0);
- worldGroup.updateMatrixWorld(true);
- camera.position.copy(new THREE.Vector3(0, ballRadius + 4.3, 8.6).applyMatrix4(worldGroup.matrixWorld));
- camera.lookAt(new THREE.Vector3(0, 0.5, -18).applyMatrix4(worldGroup.matrixWorld));
- }
- function startSolo() { savePlayerName(); isMultiplayer = false; ensureRoomCode(); beginRun(false); }
- function beginRun(multiplayer) {
- isMultiplayer = multiplayer; isPlaying = true; rivalScoreVal = 0; rivalAlive = true;
- ensureRoomCode();
- document.getElementById('menuOverlay').classList.add('hidden');
- document.getElementById('gameOverOverlay').classList.add('hidden');
- document.getElementById('sourceOverlay').classList.add('hidden');
- document.getElementById('hud').classList.remove('hidden');
- document.getElementById('touchControls').style.display = 'flex';
- if (isMultiplayer) { document.getElementById('rivalHud').style.display = 'block'; document.getElementById('rivalScore').innerText
-= '0'; document.getElementById('rivalStatus').innerText = 'RACING'; }
- else document.getElementById('rivalHud').style.display = 'none';
- resetWorld();
- }
- function restartGame() { if (isMultiplayer && conn && conn.open) conn.send({ type: 'restart' }); beginRun(isMultiplayer); }
- function returnToMenu() {
- isPlaying = false; isFalling = false;
- document.getElementById('gameOverOverlay').classList.add('hidden');
- document.getElementById('hud').classList.add('hidden');
- document.getElementById('touchControls').style.display = 'none';
- document.getElementById('menuOverlay').classList.remove('hidden');
- renderLeaderboards(); fetchGlobalLeaderboard();
- }
- function startFallingSequence() { if (isFalling) return; isFalling = true; fallTimer = 0;
-document.getElementById('currentSectionLabel').innerText = 'FALLING...'; }
- function triggerGameOver() {
- isPlaying = false; isFalling = false;
- document.getElementById('touchControls').style.display = 'none';
- if (score > bestScore) { bestScore = score; localStorage.setItem('slope_final_best_v3', bestScore); }
- document.getElementById('finalScore').innerText = score;
- document.getElementById('bestScore').innerText = bestScore;
- submitScoreToGlobalLeaderboard(score);
- if (activeRoomCode) { document.getElementById('gameOverCodeBox').classList.remove('hidden');
-document.getElementById('overRoomCode').innerText = activeRoomCode; }
- if (isMultiplayer && activeRoomCode) { if (conn && conn.open) conn.send({ type: 'crash', score: score });
-checkMultiplayerWinner(); }
- else document.getElementById('matchResultText').innerText = 'SOLO RUN COMPLETE';
- document.getElementById('gameOverOverlay').classList.remove('hidden');
- }
- function checkMultiplayerWinner() {
- const resEl = document.getElementById('matchResultText');
- if (rivalAlive) resEl.innerText = 'RIVAL IS STILL ROLLING...';
- else if (score > rivalScoreVal) resEl.innerText = `YOU WIN! (${score} vs ${rivalScoreVal})`;
- else if (score < rivalScoreVal) resEl.innerText = `RIVAL WINS! (${rivalScoreVal} vs ${score})`;
- else resEl.innerText = `TIE GAME! (${score})`;
- }
- window.addEventListener('keydown', (e) => {
- if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLeft = true;
- if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveRight = true;
- });
- window.addEventListener('keyup', (e) => {
- if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLeft = false;
- if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveRight = false;
- });
- const leftZone = document.getElementById('leftZone'), rightZone = document.getElementById('rightZone');
- leftZone.addEventListener('touchstart', (e) => { e.preventDefault(); moveLeft = true; }, { passive: false });
- leftZone.addEventListener('touchend', () => moveLeft = false);
- rightZone.addEventListener('touchstart', (e) => { e.preventDefault(); moveRight = true; }, { passive: false });
- rightZone.addEventListener('touchend', () => moveRight = false);
- function animate(now) {
- requestAnimationFrame(animate);
- const dt = Math.min((now - lastFrameTime) / 16.6667, 2.0);
- lastFrameTime = now;
- if (isPlaying) {
- speed = Math.min(2.15, 0.96 + score * 0.055);
- const speedFactor = speed / 0.96;
- // Slightly more sensitive handling & steering as speed ramps up!
- const handlingScale = Math.pow(speedFactor, 1.25);
- const steerAccel = 0.054 * handlingScale * dt;
- const maxSideSpeed = 0.48 * handlingScale;
- if (!isFalling) {
- if (moveLeft) ballVel.x -= steerAccel;
- if (moveRight) ballVel.x += steerAccel;
- }
- ballVel.x *= Math.pow(0.83, dt);
- ballVel.x = Math.max(-maxSideSpeed, Math.min(maxSideSpeed, ballVel.x));
- ball.position.x += ballVel.x * dt;
- ball.position.z -= speed * dt;
- ball.rotation.x -= speed * 1.5 * dt;
- ball.rotation.z -= ballVel.x * 1.2 * dt;
- // Gravity lowered by one more notch (0.0092) so every jump is reachable!
- ballVel.y -= 0.0092 * dt;
- ball.position.y += ballVel.y * dt;
- let activeFloorRefY = cursorY;
- for (let t of floorTiles) {
- if (ball.position.z <= t.startZ + 12 && ball.position.z >= t.endZ - 12) {
- activeFloorRefY = Math.min(activeFloorRefY, t.y);
- }
- }
- if (!isFalling) {
- for (let t of floorTiles) {
- const withinX = Math.abs(ball.position.x - t.x) <= (t.w / 2 + ballRadius * 0.45);
- const withinZ = ball.position.z <= (t.startZ + ballRadius * 0.45) && ball.position.z >= (t.endZ - ballRadius * 0.45);
- if (withinX && withinZ) {
- if (t.isRamp) {
- const progress = Math.max(0, Math.min(1, (t.startZ - ball.position.z) / (t.startZ - t.endZ)));
- const rampSurfaceY = t.y + progress * t.rampHeight + ballRadius;
- if (ball.position.y <= rampSurfaceY + 0.55 && ball.position.y >= t.y - 1.2) {
- document.getElementById('currentSectionLabel').innerText = t.sectionName;
- ball.position.y = rampSurfaceY;
- ballVel.y = t.launchVelY || 0.24;
- }
- } else {
- const surfaceY = t.y + ballRadius;
- if (ball.position.y <= surfaceY + 0.45 && ball.position.y >= t.y - 1.1 && ballVel.y <= 0.05) {
- document.getElementById('currentSectionLabel').innerText = t.sectionName;
- ball.position.y = surfaceY;
- ballVel.y = 0;
- }
- }
- }
- }
- for (let o of obstacles) {
- const obsCenterY = o.y + o.h / 2;
- if (
- Math.abs(ball.position.x - o.x) < (o.w / 2 + ballRadius * 0.72) &&
- Math.abs(ball.position.y - obsCenterY) < (o.h / 2 + ballRadius * 0.72) &&
- Math.abs(ball.position.z - o.z) < (o.d / 2 + ballRadius * 0.72)
- ) {
- triggerGameOver();
- break;
- }
- }
- for (let g of sectionGates) {
- if (!g.scored && ball.position.z <= g.z) {
- g.scored = true;
- score += 1;
- document.getElementById('scoreDisplay').innerText = score;
- showPointToast(g.sectionName);
- if (isMultiplayer && conn && conn.open) conn.send({ type: 'score', score: score });
- }
- }
- if (ball.position.y < activeFloorRefY - 9.0) startFallingSequence();
- } else {
- fallTimer += dt * (16.6667 / 1000);
- if (fallTimer >= 1.1) triggerGameOver();
- }
- if (ball.position.z - 260 < cursorZ) spawnRandomSection();
- while (floorTiles.length > 0 && floorTiles[0].endZ > ball.position.z + 60) {
- const old = floorTiles.shift();
- if (old.mesh) worldGroup.remove(old.mesh);
- }
- while (decorMeshes.length > 0 && decorMeshes[0].position.z > ball.position.z + 85) {
- worldGroup.remove(decorMeshes.shift());
- }
- while (obstacles.length > 0 && obstacles[0].z > ball.position.z + 60) {
- worldGroup.remove(obstacles.shift().mesh);
- }
- updateCameraPosition();
- }
- renderer.render(scene, camera);
- }
- window.addEventListener('resize', () => {
- camera.aspect = window.innerWidth / window.innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(window.innerWidth, window.innerHeight);
- });
- resetWorld();
- requestAnimationFrame(animate);
- </script>
+  <div id="hud" class="hidden">
+    <div class="hud-box">
+      <div class="score-label">SECTIONS CLEARED</div>
+      <div class="score-val" id="scoreDisplay">0</div>
+      <div class="section-badge" id="currentSectionLabel">ENTRY TUNNEL</div>
+      <div id="inGameCodeBox">
+        <span>CODE:</span>
+        <strong id="hudRoomCode" class="selectable-code" onclick="selectElementText(this)">SOLO</strong>
+        <button class="mini-btn" id="hudCopyBtn" onclick="copyCurrentCode(this)">COPY</button>
+      </div>
+    </div>
+    <div class="hud-box" id="rivalHud" style="display:none; text-align:right;">
+      <div class="score-label" id="rivalName">RIVAL</div>
+      <div class="score-val" id="rivalScore" style="color:#ff1133; text-shadow:0 0 8px #ff1133;">0</div>
+      <div style="font-size:11px; color:#ff6677;" id="rivalStatus">RACING</div>
+    </div>
+  </div>
+  <div id="pointToast">+1 SECTION</div>
+  <div id="touchControls">
+    <div class="touch-zone" id="leftZone"></div>
+    <div class="touch-zone" id="rightZone"></div>
+  </div>
+  <div class="overlay" id="menuOverlay">
+    <div class="card">
+      <h1>SLOPE</h1>
+      <div class="subtitle">NEON ABYSS // FINAL EDITION</div>
+      <input type="text" id="playerNameInput" placeholder="Your Nickname (e.g. NeonKing)" maxlength="14" />
+      <button class="btn" style="margin-top:10px;" onclick="startSolo()">PLAY SOLO</button>
+      <div class="section">
+        <div class="section-title">
+          <span>GLOBAL LEADERBOARD</span>
+          <span id="lbSyncBadge" style="font-size:10px; opacity:0.8;">LIVE</span>
+        </div>
+        <div class="scroll-list" id="menuLeaderboard"></div>
+      </div>
+      <div class="section">
+        <div class="section-title">MULTIPLAYER ROOMS</div>
+        <button class="btn secondary" onclick="hostRoom()">CREATE ROOM CODE</button>
+        <div id="hostCodeArea" class="code-banner hidden">
+          <span class="code-text selectable-code" id="generatedCode" onclick="selectElementText(this)">------</span>
+          <button class="mini-btn" onclick="copyCurrentCode(this)">COPY CODE</button>
+        </div>
+        <div class="row">
+          <input type="text" id="joinCodeInput" placeholder="ENTER 6-DIGIT CODE" maxlength="6" style="text-transform:uppercase;" />
+          <button class="btn" style="width:auto; padding:0 18px; margin:0;" onclick="joinRoom()">JOIN</button>
+        </div>
+        <div class="status-msg" id="mpStatus"></div>
+      </div>
+      <div class="section">
+        <div class="section-title">FRIENDS LIST</div>
+        <div class="row">
+          <input type="text" id="friendNameInput" placeholder="Add friend's nickname..." maxlength="16" />
+          <button class="btn secondary" style="width:auto; padding:0 14px; margin:0;" onclick="addFriend()">+ ADD</button>
+        </div>
+        <div class="scroll-list" id="friendList" style="max-height:85px;"></div>
+      </div>
+    </div>
+  </div>
+  <div class="overlay hidden" id="gameOverOverlay">
+    <div class="card">
+      <h1 style="color:#ff1133; text-shadow:0 0 15px #ff1133; font-size:34px;">CRASHED</h1>
+      <div class="subtitle" id="matchResultText">RUN COMPLETE</div>
+      <div style="margin: 10px 0;">
+        <div class="score-label">SECTIONS CROSSED</div>
+        <div class="score-val" id="finalScore" style="font-size:44px;">0</div>
+        <div style="font-size:13px; color:#88ffbb; margin-top:4px;">YOUR BEST: <span id="bestScore">0</span></div>
+      </div>
+      <div id="gameOverCodeBox" class="code-banner hidden" style="margin-bottom:10px;">
+        <span style="font-size:13px;">ROOM: <strong id="overRoomCode" class="selectable-code" onclick="selectElementText(this)">------</strong></span>
+        <button class="mini-btn" onclick="copyCurrentCode(this)">COPY CODE</button>
+      </div>
+      <div class="section" style="margin-top:8px; padding-top:8px;">
+        <div class="section-title">
+          <span>GLOBAL TOP 10</span>
+          <span id="overLbStatus" style="font-size:10px;">LIVE</span>
+        </div>
+        <div class="scroll-list" id="overLeaderboard" style="max-height:115px;"></div>
+      </div>
+      <button class="btn" style="margin-top:10px;" onclick="restartGame()">PLAY AGAIN</button>
+      <button class="btn secondary" onclick="returnToMenu()">MAIN MENU</button>
+    </div>
+  </div>
+  <div class="overlay hidden" id="sourceOverlay" style="z-index: 45;">
+    <div class="card">
+      <h1 style="font-size:24px; letter-spacing:2px;">HTML SOURCE CODE</h1>
+      <div class="subtitle">ALL CODE SELECTED — COPY & PASTE INTO GITHUB</div>
+      <textarea id="sourceCodeBox" readonly></textarea>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn secondary" style="margin:0;" onclick="selectAllHtmlSource()">SELECT ALL</button>
+        <button class="btn" style="margin:0;" onclick="copyAllHtmlSource(this)">COPY HTML</button>
+      </div>
+      <button class="btn secondary" style="margin-top:8px;" onclick="closeSourceModal()">CLOSE</button>
+    </div>
+  </div>
+  <div id="bottomCodeBar">
+    <button class="mini-btn" onclick="openSourceModal(true)">SELECT ALL HTML</button>
+    <button class="mini-btn" onclick="copyAllHtmlSource(this)">COPY HTML CODE</button>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <script>
+    function getFullHtmlString() {
+      const clone = document.documentElement.cloneNode(true);
+      const canvas = clone.querySelector('canvas');
+      if (canvas) canvas.remove();
+      const box = clone.querySelector('#sourceCodeBox');
+      if (box) box.value = '';
+      const overlay = clone.querySelector('#sourceOverlay');
+      if (overlay) overlay.classList.add('hidden');
+      return '<!DOCTYPE html>\n' + clone.outerHTML;
+    }
+    function openSourceModal(autoSelect = false) {
+      isPlaying = false; isFalling = false;
+      document.getElementById('touchControls').style.display = 'none';
+      const box = document.getElementById('sourceCodeBox');
+      box.value = getFullHtmlString();
+      document.getElementById('sourceOverlay').classList.remove('hidden');
+      if (autoSelect) selectAllHtmlSource();
+    }
+    function closeSourceModal() {
+      document.getElementById('sourceOverlay').classList.add('hidden');
+      if (!document.getElementById('hud').classList.contains('hidden') && document.getElementById('gameOverOverlay').classList.contains('hidden')) {
+        isPlaying = true;
+        document.getElementById('touchControls').style.display = 'flex';
+        lastFrameTime = performance.now();
+      }
+    }
+    function selectAllHtmlSource() {
+      const box = document.getElementById('sourceCodeBox');
+      if (!box.value) box.value = getFullHtmlString();
+      box.focus(); box.select(); box.setSelectionRange(0, box.value.length);
+    }
+    function copyAllHtmlSource(btn) {
+      const fullCode = getFullHtmlString();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullCode).catch(() => { openSourceModal(true); document.execCommand('copy'); });
+      } else { openSourceModal(true); document.execCommand('copy'); }
+      const old = btn.innerText; btn.innerText = 'COPIED HTML!';
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    let bestScore = parseInt(localStorage.getItem('slope_final_best_v3') || '0', 10);
+    let friends = JSON.parse(localStorage.getItem('slope_friends') || '[]');
+    let playerName = localStorage.getItem('slope_name') || 'Player' + Math.floor(100 + Math.random() * 900);
+    document.getElementById('playerNameInput').value = playerName;
+
+    let activeRoomCode = '', peer = null, conn = null, isMultiplayer = false, rivalScoreVal = 0, rivalAlive = true;
+
+    const GLOBAL_LB_BUCKET = 'https://kvdb.io/8vQ4xP9mK2nL7wR5tY3zB1/slope_final_empty_v3';
+    let globalScores = [];
+
+    function mergeAndSortLeaderboard(entries) {
+      const map = new Map();
+      for (const item of entries) {
+        if (!item || !item.name) continue;
+        const cleanName = String(item.name).trim().slice(0, 14);
+        const val = parseInt(item.score, 10) || 0;
+        if (val <= 0) continue;
+        if (!map.has(cleanName) || val > map.get(cleanName)) map.set(cleanName, val);
+      }
+      if (bestScore > 0) {
+        const prev = map.get(playerName) || 0;
+        if (bestScore > prev) map.set(playerName, bestScore);
+      }
+      return Array.from(map.entries()).map(([name, score]) => ({ name, score })).sort((a, b) => b.score - a.score).slice(0, 10);
+    }
+
+    function renderLeaderboards() {
+      globalScores = mergeAndSortLeaderboard(globalScores);
+      let html = '';
+      if (globalScores.length === 0) {
+        html = '<div style="font-size:12px; opacity:0.65; padding:8px; text-align:center;">No scores yet — finish a run to claim #1!</div>';
+      } else {
+        html = globalScores.map((entry, idx) => {
+          const isMe = entry.name.toLowerCase() === playerName.toLowerCase();
+          return `<div class="list-item ${isMe ? 'me' : ''}"><span>#${idx + 1} &nbsp; ${entry.name}</span><span>${entry.score} PTS</span></div>`;
+        }).join('');
+      }
+      document.getElementById('menuLeaderboard').innerHTML = html;
+      document.getElementById('overLeaderboard').innerHTML = html;
+    }
+
+    async function fetchGlobalLeaderboard() {
+      try {
+        const res = await fetch(GLOBAL_LB_BUCKET, { cache: 'no-store' });
+        if (res.ok) {
+          const remote = await res.json();
+          if (Array.isArray(remote)) { globalScores = mergeAndSortLeaderboard([...globalScores, ...remote]); renderLeaderboards(); }
+        }
+        document.getElementById('lbSyncBadge').innerText = 'GLOBAL LIVE';
+      } catch (e) { document.getElementById('lbSyncBadge').innerText = 'TOP 10'; }
+    }
+
+    async function submitScoreToGlobalLeaderboard(newScore) {
+      savePlayerName();
+      if (newScore > 0) globalScores.push({ name: playerName, score: newScore });
+      renderLeaderboards();
+      document.getElementById('overLbStatus').innerText = 'UPDATING...';
+      try {
+        const res = await fetch(GLOBAL_LB_BUCKET, { cache: 'no-store' });
+        let merged = [...globalScores];
+        if (res.ok) { const remote = await res.json(); if (Array.isArray(remote)) merged = [...merged, ...remote]; }
+        globalScores = mergeAndSortLeaderboard(merged);
+        renderLeaderboards();
+        if (globalScores.length > 0) {
+          await fetch(GLOBAL_LB_BUCKET, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(globalScores) });
+        }
+        document.getElementById('overLbStatus').innerText = 'GLOBAL SYNCED';
+      } catch (e) { document.getElementById('overLbStatus').innerText = 'SAVED'; }
+    }
+
+    renderLeaderboards();
+    fetchGlobalLeaderboard();
+
+    function selectElementText(el) {
+      const range = document.createRange(); range.selectNodeContents(el);
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    }
+    function copyCurrentCode(btn) {
+      if (!activeRoomCode) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(activeRoomCode).catch(() => {});
+      const codeEl = document.getElementById('hudRoomCode');
+      if (codeEl && !document.getElementById('hud').classList.contains('hidden')) selectElementText(codeEl);
+      const old = btn.innerText; btn.innerText = 'COPIED!';
+      setTimeout(() => btn.innerText = old, 1200);
+    }
+
+    function renderFriends() {
+      const list = document.getElementById('friendList');
+      if (friends.length === 0) { list.innerHTML = '<div style="font-size:12px; opacity:0.6; padding:4px;">No friends added yet.</div>'; return; }
+      list.innerHTML = friends.map((f, i) => `<div class="list-item"><span>● ${f}</span><div><button class="mini-btn" onclick="inviteFriend('${f}')">INVITE</button><button class="mini-btn" style="background:#ff1133; color:#fff;" onclick="removeFriend(${i})">X</button></div></div>`).join('');
+    }
+    function addFriend() {
+      const input = document.getElementById('friendNameInput'); const name = input.value.trim();
+      if (!name || friends.includes(name)) return;
+      friends.push(name); localStorage.setItem('slope_friends', JSON.stringify(friends)); input.value = ''; renderFriends();
+    }
+    function removeFriend(idx) { friends.splice(idx, 1); localStorage.setItem('slope_friends', JSON.stringify(friends)); renderFriends(); }
+    function inviteFriend(friendName) { if (!activeRoomCode) hostRoom(() => copyInviteText(friendName)); else copyInviteText(friendName); }
+    function copyInviteText(friendName) {
+      const msg = `Hey ${friendName}! Join my Slope game with code: ${activeRoomCode}`;
+      if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
+      setStatus(`Copied invite for ${friendName}!`);
+    }
+    function setStatus(msg) { document.getElementById('mpStatus').innerText = msg; }
+    renderFriends();
+
+    function generateCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let res = '';
+      for (let i = 0; i < 6; i++) res += chars[Math.floor(Math.random() * chars.length)];
+      return res;
+    }
+    function savePlayerName() {
+      const val = document.getElementById('playerNameInput').value.trim();
+      if (val) { playerName = val; localStorage.setItem('slope_name', playerName); }
+    }
+    function ensureRoomCode() {
+      if (!activeRoomCode) {
+        activeRoomCode = generateCode();
+        if (peer) peer.destroy();
+        peer = new Peer('SLOPE-FINAL-' + activeRoomCode);
+        peer.on('connection', (connection) => { conn = connection; isMultiplayer = true; document.getElementById('rivalHud').style.display = 'block'; setupConnection(); });
+      }
+      document.getElementById('hudRoomCode').innerText = activeRoomCode;
+      document.getElementById('overRoomCode').innerText = activeRoomCode;
+    }
+    function hostRoom(callback) {
+      savePlayerName(); if (peer) peer.destroy(); activeRoomCode = generateCode(); setStatus('Creating room...');
+      peer = new Peer('SLOPE-FINAL-' + activeRoomCode);
+      peer.on('open', () => { document.getElementById('generatedCode').innerText = activeRoomCode; document.getElementById('hostCodeArea').classList.remove('hidden'); setStatus('Waiting for friend to join...'); if (callback) callback(); });
+      peer.on('connection', (connection) => { conn = connection; setupConnection(); setStatus('Friend connected! Starting...'); setTimeout(() => beginRun(true), 600); });
+      peer.on('error', () => setStatus('Code collision, tap Create again.'));
+    }
+    function joinRoom() {
+      savePlayerName();
+      const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+      if (code.length !== 6) { setStatus('Enter a valid 6-character code.'); return; }
+      if (peer) peer.destroy(); activeRoomCode = code; setStatus('Connecting to ' + code + '...');
+      peer = new Peer();
+      peer.on('open', () => {
+        conn = peer.connect('SLOPE-FINAL-' + activeRoomCode); setupConnection();
+        conn.on('open', () => { setStatus('Connected! Launching...'); setTimeout(() => beginRun(true), 500); });
+      });
+      peer.on('error', () => setStatus('Room not found. Check code.'));
+    }
+    function setupConnection() {
+      conn.on('data', (data) => {
+        if (data.type === 'hello') document.getElementById('rivalName').innerText = data.name.toUpperCase();
+        else if (data.type === 'score') { rivalScoreVal = data.score; document.getElementById('rivalScore').innerText = rivalScoreVal; }
+        else if (data.type === 'crash') { rivalAlive = false; rivalScoreVal = data.score; document.getElementById('rivalScore').innerText = rivalScoreVal; document.getElementById('rivalStatus').innerText = 'CRASHED'; checkMultiplayerWinner(); }
+        else if (data.type === 'restart') beginRun(true);
+      });
+      conn.on('open', () => conn.send({ type: 'hello', name: playerName }));
+    }
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x020603, 0.0032);
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 420);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
+
+    const worldGroup = new THREE.Group();
+    worldGroup.rotation.x = -0.24;
+    scene.add(worldGroup);
+
+    const greenSurfaceMat = new THREE.MeshBasicMaterial({ color: 0x051c0c });
+    const greenRoofMat = new THREE.MeshBasicMaterial({ color: 0x062410 });
+    const greenWallMat = new THREE.MeshBasicMaterial({ color: 0x04180b });
+    const greenBrightWire = new THREE.LineBasicMaterial({ color: 0x00ff66 });
+    const greenPillarMat = new THREE.MeshBasicMaterial({ color: 0x05200e });
+    const greenPillarWire = new THREE.LineBasicMaterial({ color: 0x00ff66 });
+    const redHazardMat = new THREE.MeshBasicMaterial({ color: 0xff1133 });
+    const redHazardWire = new THREE.LineBasicMaterial({ color: 0xff6677 });
+
+    const ballRadius = 0.65;
+    const ballGeo = new THREE.SphereGeometry(ballRadius, 16, 16);
+    const ball = new THREE.Mesh(ballGeo, new THREE.MeshBasicMaterial({ color: 0x00ff66 }));
+    ball.add(new THREE.LineSegments(new THREE.WireframeGeometry(ballGeo), new THREE.LineBasicMaterial({ color: 0x99ffbb })));
+    worldGroup.add(ball);
+
+    let floorTiles = [], decorMeshes = [], obstacles = [], sectionGates = [];
+    let isPlaying = false, isFalling = false, fallTimer = 0;
+    let score = 0, speed = 0.96, ballVel = { x: 0, y: 0 }, moveLeft = false, moveRight = false;
+    let cursorZ = 0, cursorX = 0, cursorY = 0, lastSectionType = '', lastFrameTime = performance.now();
+
+    function showPointToast(sectionLabel) {
+      const toast = document.getElementById('pointToast');
+      toast.innerText = `+1 ${sectionLabel}`;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 700);
+    }
+
+    function addFloor(x, y, startZ, length, width, sectionName, matOverride = null) {
+      const thickness = 1.0;
+      const geo = new THREE.BoxGeometry(width, thickness, length);
+      const mesh = new THREE.Mesh(geo, matOverride || greenSurfaceMat);
+      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), greenBrightWire));
+      mesh.position.set(x, y - thickness / 2, startZ - length / 2);
+      worldGroup.add(mesh);
+      floorTiles.push({ mesh, x, y, startZ, endZ: startZ - length, w: width, isRamp: false, sectionName });
+    }
+
+    function addLaunchRamp(x, y, startZ, length, width, rampHeight, sectionName, launchVelY = 0.25) {
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 0); shape.lineTo(length, 0); shape.lineTo(length, rampHeight); shape.closePath();
+      const geo = new THREE.ExtrudeGeometry(shape, { steps: 1, depth: width, bevelEnabled: false });
+      geo.rotateY(Math.PI / 2); geo.translate(-width / 2, 0, 0);
+      const mesh = new THREE.Mesh(geo, greenSurfaceMat);
+      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), greenBrightWire));
+      mesh.position.set(x, y, startZ);
+      worldGroup.add(mesh); decorMeshes.push(mesh);
+      floorTiles.push({ mesh: null, x, y, startZ, endZ: startZ - length, w: width, isRamp: true, rampHeight, launchVelY, sectionName });
+    }
+
+    function addRedBlock(x, y, z, w, h, d) {
+      const geo = new THREE.BoxGeometry(w, h, d);
+      const mesh = new THREE.Mesh(geo, redHazardMat);
+      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), redHazardWire));
+      mesh.position.set(x, y + h / 2, z);
+      worldGroup.add(mesh);
+      obstacles.push({ mesh, x, y, z, w, h, d });
+    }
+
+    function spawnSidePillars(centerX, centerY, startZ, length) {
+      const stepZ = 18;
+      const depthBands = [
+        { minDist: 28.0, maxDist: 38.0, topOffset: 16 },
+        { minDist: 44.0, maxDist: 62.0, topOffset: 25 },
+        { minDist: 68.0, maxDist: 92.0, topOffset: 36 }
+      ];
+      for (let zOff = 4; zOff < length; zOff += stepZ) {
+        for (const band of depthBands) {
+          for (const side of [-1, 1]) {
+            if (Math.random() < 0.25) continue;
+            const distFromTrack = band.minDist + Math.random() * (band.maxDist - band.minDist);
+            const px = centerX + side * distFromTrack;
+            const pz = startZ - zOff - (Math.random() - 0.5) * 10;
+            const pw = 3.8 + Math.random() * 3.5;
+            const pd = 3.8 + Math.random() * 3.5;
+            const ph = 70 + Math.random() * 35;
+            const geo = new THREE.BoxGeometry(pw, ph, pd);
+            const pillar = new THREE.Mesh(geo, greenPillarMat);
+            pillar.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), greenPillarWire));
+            pillar.position.set(px, centerY + band.topOffset - ph / 2, pz);
+            worldGroup.add(pillar); decorMeshes.push(pillar);
+          }
+        }
+      }
+    }
+
+    function addSectionGate(x, y, z, completedSectionName) {
+      const archW = 12.6, archH = 6.2;
+      const group = new THREE.Group(); group.position.set(x, y, z);
+      const postGeo = new THREE.BoxGeometry(0.4, archH, 0.4);
+      const topGeo = new THREE.BoxGeometry(archW + 0.4, 0.4, 0.4);
+      const leftPost = new THREE.LineSegments(new THREE.EdgesGeometry(postGeo), greenBrightWire); leftPost.position.set(-archW / 2, archH / 2, 0);
+      const rightPost = new THREE.LineSegments(new THREE.EdgesGeometry(postGeo), greenBrightWire); rightPost.position.set(archW / 2, archH / 2, 0);
+      const topBar = new THREE.LineSegments(new THREE.EdgesGeometry(topGeo), greenBrightWire); topBar.position.set(0, archH, 0);
+      group.add(leftPost, rightPost, topBar); worldGroup.add(group); decorMeshes.push(group);
+      sectionGates.push({ z, sectionName: completedSectionName, scored: false });
+    }
+
+    function finishSectionStandard(width, sectionName, rampHeight = 2.6) {
+      const rampLen = 12;
+      addLaunchRamp(cursorX, cursorY, cursorZ, rampLen, width, rampHeight, sectionName, 0.24);
+      cursorZ -= rampLen;
+      const hopGap = 16;
+      const shiftDir = Math.random() < 0.5 ? -1 : 1;
+      const lateralShift = (2.5 + Math.random() * 3.0) * shiftDir;
+      cursorZ -= hopGap; cursorX += lateralShift;
+      const landLen = 22;
+      addFloor(cursorX, cursorY, cursorZ, landLen, 12.6, sectionName);
+      addSectionGate(cursorX, cursorY, cursorZ - landLen + 2, sectionName);
+      spawnSidePillars(cursorX, cursorY, cursorZ, landLen);
+      cursorZ -= landLen;
+    }
+
+    function buildMegaDropSection() {
+      const name = 'MEGA ABYSS DROP';
+      const runwayLen = 28, width = 12.6;
+      addFloor(cursorX, cursorY, cursorZ, runwayLen, width, name);
+      spawnSidePillars(cursorX, cursorY, cursorZ, runwayLen);
+      cursorZ -= runwayLen;
+      const rampLen = 12;
+      addLaunchRamp(cursorX, cursorY, cursorZ, rampLen, width, 2.8, name, 0.27);
+      cursorZ -= rampLen;
+      const megaAirDistance = 74, megaVerticalDrop = 30;
+      const shiftDir = Math.random() < 0.5 ? -1 : 1;
+      const lateralShift = (3.5 + Math.random() * 3.0) * shiftDir;
+      spawnSidePillars(cursorX + lateralShift * 0.5, cursorY - megaVerticalDrop * 0.5, cursorZ, megaAirDistance);
+      cursorZ -= megaAirDistance; cursorY -= megaVerticalDrop; cursorX += lateralShift;
+      const catchLen = 68, catchWidth = 16.0;
+      addFloor(cursorX, cursorY, cursorZ, catchLen, catchWidth, name);
+      addSectionGate(cursorX, cursorY, cursorZ - catchLen + 4, name);
+      spawnSidePillars(cursorX, cursorY, cursorZ, catchLen);
+      cursorZ -= catchLen;
+    }
+
+    function appendTunnelSegment(tunnelLen, tunnelW, sectionName, extraInteriorObstacles = true, allowRoofRamps = true) {
+      const tunnelH = 5.4;
+      const centerZ = cursorZ - tunnelLen / 2;
+
+      addFloor(cursorX, cursorY, cursorZ, tunnelLen, tunnelW, sectionName);
+      spawnSidePillars(cursorX, cursorY, cursorZ, tunnelLen);
+
+      const roofSurfaceY = cursorY + tunnelH + 1.0;
+      addFloor(cursorX, roofSurfaceY, cursorZ, tunnelLen, tunnelW + 0.8, sectionName + ' ROOF', greenRoofMat);
+
+      if (allowRoofRamps) {
+        const sideRampW = 2.0, sideRampLen = 22, sideRampStartZ = cursorZ + 12;
+        const leftRampX = cursorX - tunnelW / 2 + sideRampW / 2 + 0.1;
+        const rightRampX = cursorX + tunnelW / 2 - sideRampW / 2 - 0.1;
+        addLaunchRamp(leftRampX, cursorY, sideRampStartZ, sideRampLen, sideRampW, tunnelH + 1.15, sectionName + ' ROOF', 0.21);
+        addLaunchRamp(rightRampX, cursorY, sideRampStartZ, sideRampLen, sideRampW, tunnelH + 1.15, sectionName + ' ROOF', 0.21);
+      }
+
+      const wallThickness = 0.55;
+      const wallGeo = new THREE.BoxGeometry(wallThickness, tunnelH + 1.0, tunnelLen);
+      const leftWall = new THREE.Mesh(wallGeo, greenWallMat);
+      leftWall.add(new THREE.LineSegments(new THREE.EdgesGeometry(wallGeo), greenBrightWire));
+      leftWall.position.set(cursorX - tunnelW / 2 - wallThickness / 2, cursorY + (tunnelH + 1.0) / 2, centerZ);
+
+      const rightWall = new THREE.Mesh(wallGeo, greenWallMat);
+      rightWall.add(new THREE.LineSegments(new THREE.EdgesGeometry(wallGeo), greenBrightWire));
+      rightWall.position.set(cursorX + tunnelW / 2 + wallThickness / 2, cursorY + (tunnelH + 1.0) / 2, centerZ);
+
+      worldGroup.add(leftWall, rightWall);
+      decorMeshes.push(leftWall, rightWall);
+
+      const ribSpacing = 14;
+      for (let zOff = 0; zOff <= tunnelLen; zOff += ribSpacing) {
+        const zPos = cursorZ - zOff;
+        const ribGeo = new THREE.BoxGeometry(tunnelW, tunnelH, 0.35);
+        const ribEdges = new THREE.LineSegments(new THREE.EdgesGeometry(ribGeo), greenBrightWire);
+        ribEdges.position.set(cursorX, cursorY + tunnelH / 2, zPos);
+        worldGroup.add(ribEdges); decorMeshes.push(ribEdges);
+      }
+
+      const linerW = 1.05, linerH = 1.65;
+      const linerStartZ = allowRoofRamps ? (cursorZ - 12) : cursorZ;
+      const linerD = Math.max(10, tunnelLen - (allowRoofRamps ? 14 : 2));
+      const linerCenterZ = linerStartZ - linerD / 2;
+
+      addRedBlock(cursorX - tunnelW / 2 + linerW / 2 + 0.15, cursorY, linerCenterZ, linerW, linerH, linerD);
+      addRedBlock(cursorX + tunnelW / 2 - linerW / 2 - 0.15, cursorY, linerCenterZ, linerW, linerH, linerD);
+
+      if (extraInteriorObstacles) {
+        const safeInnerW = tunnelW - linerW * 2 - 2.6;
+        for (let zOff = 24; zOff <= tunnelLen - 20; zOff += 26) {
+          const obsW = 2.3;
+          const obsX = cursorX + (Math.random() - 0.5) * (safeInnerW - obsW);
+          addRedBlock(obsX, cursorY, cursorZ - zOff, obsW, 1.85, 1.85);
+        }
+        for (let zOff = 30; zOff <= tunnelLen - 22; zOff += 34) {
+          const roofObsX = cursorX + (Math.random() - 0.5) * (tunnelW - 4.0);
+          addRedBlock(roofObsX, roofSurfaceY, cursorZ - zOff, 2.4, 1.7, 1.7);
+        }
+      }
+
+      cursorZ -= tunnelLen;
+    }
+
+    function buildStartingTunnel() {
+      appendTunnelSegment(115, 13.8, 'ENTRY TUNNEL', false, false);
+    }
+
+    function buildWindyBridgeSection() {
+      const name = 'WINDY BRIDGE';
+      const segmentCount = 22, segLen = 5.2, bridgeWidth = 5.0;
+      const direction = Math.random() < 0.5 ? 1 : -1;
+      const waveAmp = 5.2;
+      spawnSidePillars(cursorX, cursorY, cursorZ, segmentCount * segLen);
+      for (let i = 0; i < segmentCount; i++) {
+        const progress = i / segmentCount;
+        const waveOffset = Math.sin(progress * Math.PI * 2) * waveAmp * direction;
+        addFloor(cursorX + waveOffset, cursorY, cursorZ, segLen + 0.5, bridgeWidth, name);
+        cursorZ -= segLen;
+      }
+      finishSectionStandard(bridgeWidth + 1.0, name, 2.5);
+    }
+
+    function buildTunnelSection() {
+      const name = 'NEON TUNNEL';
+      const approachLen = 16, tunnelLen = 86, tunnelW = 14.0;
+      addFloor(cursorX, cursorY, cursorZ, approachLen, tunnelW, name);
+      spawnSidePillars(cursorX, cursorY, cursorZ, approachLen);
+      cursorZ -= approachLen;
+      appendTunnelSegment(tunnelLen, tunnelW, name, true, true);
+      finishSectionStandard(tunnelW, name, 2.6);
+    }
+
+    function buildSplitGauntletTunnelSection() {
+      const name = 'SPLIT GAUNTLET + TUNNEL';
+      const deckLen = 46, width = 14.0;
+      addFloor(cursorX, cursorY, cursorZ, deckLen, width, name);
+      spawnSidePillars(cursorX, cursorY, cursorZ, deckLen);
+      const sideBlockW = 3.8, zPair1 = cursorZ - 13;
+      addRedBlock(cursorX - (width / 2 - sideBlockW / 2), cursorY, zPair1, sideBlockW, 2.0, 2.2);
+      addRedBlock(cursorX + (width / 2 - sideBlockW / 2), cursorY, zPair1, sideBlockW, 2.0, 2.2);
+      addRedBlock(cursorX, cursorY, cursorZ - 26, 3.6, 2.0, 2.2);
+      cursorZ -= deckLen;
+      appendTunnelSegment(72, width, name, false, true);
+      finishSectionStandard(width, name, 2.6);
+    }
+
+    function buildSlalomSection() {
+      const name = 'NEON SLALOM';
+      const len = 76, width = 11.8;
+      addFloor(cursorX, cursorY, cursorZ, len, width, name);
+      spawnSidePillars(cursorX, cursorY, cursorZ, len);
+      for (let zOff = 18; zOff <= len - 18; zOff += 22) {
+        const obsW = 2.6;
+        const obsX = cursorX + (Math.random() - 0.5) * (width - obsW - 2.0);
+        addRedBlock(obsX, cursorY, cursorZ - zOff, obsW, 1.9, 1.8);
+      }
+      cursorZ -= len;
+      finishSectionStandard(width, name, 2.6);
+    }
+
+    function spawnRandomSection() {
+      const choices = ['BRIDGE', 'TUNNEL', 'SPLIT_TUNNEL', 'SLALOM', 'MEGA_DROP'];
+      let pick = choices[Math.floor(Math.random() * choices.length)];
+      if (pick === lastSectionType) pick = choices[(choices.indexOf(pick) + 1) % choices.length];
+      lastSectionType = pick;
+      if (pick === 'BRIDGE') buildWindyBridgeSection();
+      else if (pick === 'TUNNEL') buildTunnelSection();
+      else if (pick === 'SPLIT_TUNNEL') buildSplitGauntletTunnelSection();
+      else if (pick === 'SLALOM') buildSlalomSection();
+      else buildMegaDropSection();
+    }
+
+    function updateCameraPosition() {
+      worldGroup.updateMatrixWorld(true);
+      const localCamPos = new THREE.Vector3(ball.position.x, ball.position.y + 4.3, ball.position.z + 8.6);
+      const localLookTarget = new THREE.Vector3(ball.position.x, ball.position.y - 0.6, ball.position.z - 18);
+      const worldCamPos = localCamPos.applyMatrix4(worldGroup.matrixWorld);
+      const worldLookTarget = localLookTarget.applyMatrix4(worldGroup.matrixWorld);
+      camera.position.x = worldCamPos.x;
+      camera.position.y += (worldCamPos.y - camera.position.y) * (isFalling ? 0.35 : 0.25);
+      camera.position.z = worldCamPos.z;
+      camera.lookAt(worldLookTarget);
+    }
+
+    function resetWorld() {
+      floorTiles.forEach(t => { if (t.mesh) worldGroup.remove(t.mesh); });
+      decorMeshes.forEach(m => worldGroup.remove(m));
+      obstacles.forEach(o => worldGroup.remove(o.mesh));
+      floorTiles = []; decorMeshes = []; obstacles = []; sectionGates = [];
+      cursorZ = 6; cursorX = 0; cursorY = 0; score = 0; speed = 0.96;
+      ballVel = { x: 0, y: 0 }; lastSectionType = ''; isFalling = false; fallTimer = 0;
+      lastFrameTime = performance.now();
+      document.getElementById('scoreDisplay').innerText = '0';
+      document.getElementById('currentSectionLabel').innerText = 'ENTRY TUNNEL';
+      buildStartingTunnel();
+      for (let i = 0; i < 6; i++) spawnRandomSection();
+      ball.position.set(0, ballRadius, 0);
+      worldGroup.updateMatrixWorld(true);
+      camera.position.copy(new THREE.Vector3(0, ballRadius + 4.3, 8.6).applyMatrix4(worldGroup.matrixWorld));
+      camera.lookAt(new THREE.Vector3(0, 0.5, -18).applyMatrix4(worldGroup.matrixWorld));
+    }
+
+    function startSolo() { savePlayerName(); isMultiplayer = false; ensureRoomCode(); beginRun(false); }
+    function beginRun(multiplayer) {
+      isMultiplayer = multiplayer; isPlaying = true; rivalScoreVal = 0; rivalAlive = true;
+      ensureRoomCode();
+      document.getElementById('menuOverlay').classList.add('hidden');
+      document.getElementById('gameOverOverlay').classList.add('hidden');
+      document.getElementById('sourceOverlay').classList.add('hidden');
+      document.getElementById('hud').classList.remove('hidden');
+      document.getElementById('touchControls').style.display = 'flex';
+      if (isMultiplayer) { document.getElementById('rivalHud').style.display = 'block'; document.getElementById('rivalScore').innerText = '0'; document.getElementById('rivalStatus').innerText = 'RACING'; }
+      else document.getElementById('rivalHud').style.display = 'none';
+      resetWorld();
+    }
+    function restartGame() { if (isMultiplayer && conn && conn.open) conn.send({ type: 'restart' }); beginRun(isMultiplayer); }
+    function returnToMenu() {
+      isPlaying = false; isFalling = false;
+      document.getElementById('gameOverOverlay').classList.add('hidden');
+      document.getElementById('hud').classList.add('hidden');
+      document.getElementById('touchControls').style.display = 'none';
+      document.getElementById('menuOverlay').classList.remove('hidden');
+      renderLeaderboards(); fetchGlobalLeaderboard();
+    }
+    function startFallingSequence() { if (isFalling) return; isFalling = true; fallTimer = 0; document.getElementById('currentSectionLabel').innerText = 'FALLING...'; }
+
+    function triggerGameOver() {
+      isPlaying = false; isFalling = false;
+      document.getElementById('touchControls').style.display = 'none';
+      if (score > bestScore) { bestScore = score; localStorage.setItem('slope_final_best_v3', bestScore); }
+      document.getElementById('finalScore').innerText = score;
+      document.getElementById('bestScore').innerText = bestScore;
+      submitScoreToGlobalLeaderboard(score);
+      if (activeRoomCode) { document.getElementById('gameOverCodeBox').classList.remove('hidden'); document.getElementById('overRoomCode').innerText = activeRoomCode; }
+      if (isMultiplayer && activeRoomCode) { if (conn && conn.open) conn.send({ type: 'crash', score: score }); checkMultiplayerWinner(); }
+      else document.getElementById('matchResultText').innerText = 'SOLO RUN COMPLETE';
+      document.getElementById('gameOverOverlay').classList.remove('hidden');
+    }
+
+    function checkMultiplayerWinner() {
+      const resEl = document.getElementById('matchResultText');
+      if (rivalAlive) resEl.innerText = 'RIVAL IS STILL ROLLING...';
+      else if (score > rivalScoreVal) resEl.innerText = `YOU WIN! (${score} vs ${rivalScoreVal})`;
+      else if (score < rivalScoreVal) resEl.innerText = `RIVAL WINS! (${rivalScoreVal} vs ${score})`;
+      else resEl.innerText = `TIE GAME! (${score})`;
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLeft = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveRight = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLeft = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveRight = false;
+    });
+
+    const leftZone = document.getElementById('leftZone'), rightZone = document.getElementById('rightZone');
+    leftZone.addEventListener('touchstart', (e) => { e.preventDefault(); moveLeft = true; }, { passive: false });
+    leftZone.addEventListener('touchend', () => moveLeft = false);
+    rightZone.addEventListener('touchstart', (e) => { e.preventDefault(); moveRight = true; }, { passive: false });
+    rightZone.addEventListener('touchend', () => moveRight = false);
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastFrameTime) / 16.6667, 2.0);
+      lastFrameTime = now;
+
+      if (isPlaying) {
+        speed = Math.min(2.15, 0.96 + score * 0.055);
+        const speedFactor = speed / 0.96;
+        const handlingScale = Math.pow(speedFactor, 1.25);
+        const steerAccel = 0.054 * handlingScale * dt;
+        const maxSideSpeed = 0.48 * handlingScale;
+
+        if (!isFalling) {
+          if (moveLeft) ballVel.x -= steerAccel;
+          if (moveRight) ballVel.x += steerAccel;
+        }
+        ballVel.x *= Math.pow(0.83, dt);
+        ballVel.x = Math.max(-maxSideSpeed, Math.min(maxSideSpeed, ballVel.x));
+
+        ball.position.x += ballVel.x * dt;
+        ball.position.z -= speed * dt;
+        ball.rotation.x -= speed * 1.5 * dt;
+        ball.rotation.z -= ballVel.x * 1.2 * dt;
+
+        ballVel.y -= 0.0092 * dt;
+        ball.position.y += ballVel.y * dt;
+
+        let activeFloorRefY = cursorY;
+        for (let t of floorTiles) {
+          if (ball.position.z <= t.startZ + 12 && ball.position.z >= t.endZ - 12) {
+            activeFloorRefY = Math.min(activeFloorRefY, t.y);
+          }
+        }
+
+        if (!isFalling) {
+          for (let t of floorTiles) {
+            const withinX = Math.abs(ball.position.x - t.x) <= (t.w / 2 + ballRadius * 0.45);
+            const withinZ = ball.position.z <= (t.startZ + ballRadius * 0.45) && ball.position.z >= (t.endZ - ballRadius * 0.45);
+            if (withinX && withinZ) {
+              if (t.isRamp) {
+                const progress = Math.max(0, Math.min(1, (t.startZ - ball.position.z) / (t.startZ - t.endZ)));
+                const rampSurfaceY = t.y + progress * t.rampHeight + ballRadius;
+                if (ball.position.y <= rampSurfaceY + 0.55 && ball.position.y >= t.y - 1.2) {
+                  document.getElementById('currentSectionLabel').innerText = t.sectionName;
+                  ball.position.y = rampSurfaceY;
+                  ballVel.y = t.launchVelY || 0.24;
+                }
+              } else {
+                const surfaceY = t.y + ballRadius;
+                if (ball.position.y <= surfaceY + 0.45 && ball.position.y >= t.y - 1.1 && ballVel.y <= 0.05) {
+                  document.getElementById('currentSectionLabel').innerText = t.sectionName;
+                  ball.position.y = surfaceY;
+                  ballVel.y = 0;
+                }
+              }
+            }
+          }
+
+          for (let o of obstacles) {
+            const obsCenterY = o.y + o.h / 2;
+            if (
+              Math.abs(ball.position.x - o.x) < (o.w / 2 + ballRadius * 0.72) &&
+              Math.abs(ball.position.y - obsCenterY) < (o.h / 2 + ballRadius * 0.72) &&
+              Math.abs(ball.position.z - o.z) < (o.d / 2 + ballRadius * 0.72)
+            ) {
+              triggerGameOver();
+              break;
+            }
+          }
+
+          for (let g of sectionGates) {
+            if (!g.scored && ball.position.z <= g.z) {
+              g.scored = true;
+              score += 1;
+              document.getElementById('scoreDisplay').innerText = score;
+              showPointToast(g.sectionName);
+              if (isMultiplayer && conn && conn.open) conn.send({ type: 'score', score: score });
+            }
+          }
+
+          if (ball.position.y < activeFloorRefY - 9.0) startFallingSequence();
+        } else {
+          fallTimer += dt * (16.6667 / 1000);
+          if (fallTimer >= 1.1) triggerGameOver();
+        }
+
+        if (ball.position.z - 260 < cursorZ) spawnRandomSection();
+        while (floorTiles.length > 0 && floorTiles[0].endZ > ball.position.z + 60) {
+          const old = floorTiles.shift();
+          if (old.mesh) worldGroup.remove(old.mesh);
+        }
+        while (decorMeshes.length > 0 && decorMeshes[0].position.z > ball.position.z + 85) {
+          worldGroup.remove(decorMeshes.shift());
+        }
+        while (obstacles.length > 0 && obstacles[0].z > ball.position.z + 60) {
+          worldGroup.remove(obstacles.shift().mesh);
+        }
+
+        updateCameraPosition();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    resetWorld();
+    requestAnimationFrame(animate);
+  </script>
 </body>
 </html>

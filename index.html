@@ -182,13 +182,11 @@
         <div class="scroll-list" id="overLeaderboard" style="max-height:115px;"></div>
       </div>
 
-      <!-- Solo Actions -->
       <div id="soloGameOverActions" style="margin-top:10px;">
         <button class="btn" onclick="restartSoloGame()">PLAY AGAIN</button>
         <button class="btn secondary" onclick="returnToMenu()">BACK TO LOBBY</button>
       </div>
 
-      <!-- Multiplayer Actions: Spectate or Leave while rival is still alive; Ready Up once both finished -->
       <div id="mpGameOverActions" class="hidden" style="margin-top:10px;">
         <button class="btn" id="spectateRivalBtn" onclick="enterSpectateMode()">SPECTATE OTHER PLAYER</button>
         <button class="btn hidden" id="mpReadyNextBtn" onclick="returnToRoomReadyLobby()">READY FOR NEXT MATCH</button>
@@ -220,6 +218,20 @@
     let rivalScoreVal = 0;
     let rivalAlive = true;
     let isSpectating = false;
+    let activeMapSeed = 123456789;
+
+    // Seeded PRNG (Mulberry32) so both multiplayer players generate the exact same map!
+    let rngState = 123456789;
+    function setMapSeed(seedVal) {
+      activeMapSeed = (seedVal >>> 0) || 1;
+      rngState = activeMapSeed;
+    }
+    function seededRandom() {
+      rngState = (rngState + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(rngState ^ (rngState >>> 15), 1 | rngState);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
 
     function updateNameUI() {
       if (playerName) {
@@ -304,8 +316,7 @@
 
     updateNameUI();
     renderDeviceLeaderboard();
-    
-    // --- BOTH-PLAYER READY SYSTEM & PERSISTENT ROOMS ---
+        // --- BOTH-PLAYER READY SYSTEM & PERSISTENT ROOMS ---
     function generateCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let res = '';
@@ -388,8 +399,9 @@
         if (isRoomHost) {
           setTimeout(() => {
             if (myReady && rivalReady && conn && conn.open) {
-              conn.send({ type: 'start_match' });
-              beginRun(true);
+              const sharedSeed = Math.floor(Math.random() * 2147483646) + 1;
+              conn.send({ type: 'start_match', seed: sharedSeed });
+              beginRun(true, sharedSeed);
             }
           }, 350);
         }
@@ -471,7 +483,7 @@
           updateRoomLobbyUI();
           checkBothReadyToStart();
         } else if (data.type === 'start_match') {
-          beginRun(true);
+          beginRun(true, data.seed || 123456789);
         } else if (data.type === 'score') {
           rivalScoreVal = data.score;
           document.getElementById('rivalScore').innerText = rivalScoreVal;
@@ -651,13 +663,13 @@
       for (let zOff = 4; zOff < length; zOff += stepZ) {
         for (const band of depthBands) {
           for (const side of [-1, 1]) {
-            if (Math.random() < 0.25) continue;
-            const distFromTrack = band.minDist + Math.random() * (band.maxDist - band.minDist);
+            if (seededRandom() < 0.25) continue;
+            const distFromTrack = band.minDist + seededRandom() * (band.maxDist - band.minDist);
             const px = centerX + side * distFromTrack;
-            const pz = startZ - zOff - (Math.random() - 0.5) * 10;
-            const pw = 4.5 + Math.random() * 4.0;
-            const pd = 4.5 + Math.random() * 4.0;
-            const ph = 85 + Math.random() * 40;
+            const pz = startZ - zOff - (seededRandom() - 0.5) * 10;
+            const pw = 4.5 + seededRandom() * 4.0;
+            const pd = 4.5 + seededRandom() * 4.0;
+            const ph = 85 + seededRandom() * 40;
             const geo = new THREE.BoxGeometry(pw, ph, pd);
             const pillar = new THREE.Mesh(geo, greenPillarMat);
             pillar.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), greenPillarWire));
@@ -685,8 +697,8 @@
       addLaunchRamp(cursorX, cursorY, cursorZ, rampLen, width, rampHeight, sectionName, 0.24);
       cursorZ -= rampLen;
       const hopGap = 16;
-      const shiftDir = Math.random() < 0.5 ? -1 : 1;
-      const lateralShift = (2.5 + Math.random() * 3.0) * shiftDir;
+      const shiftDir = seededRandom() < 0.5 ? -1 : 1;
+      const lateralShift = (2.5 + seededRandom() * 3.0) * shiftDir;
       cursorZ -= hopGap; cursorX += lateralShift;
       const landLen = 22;
       addFloor(cursorX, cursorY, cursorZ, landLen, 12.6, sectionName);
@@ -705,8 +717,8 @@
       addLaunchRamp(cursorX, cursorY, cursorZ, rampLen, width, 2.8, name, 0.27);
       cursorZ -= rampLen;
       const megaAirDistance = 74, megaVerticalDrop = 30;
-      const shiftDir = Math.random() < 0.5 ? -1 : 1;
-      const lateralShift = (3.5 + Math.random() * 3.0) * shiftDir;
+      const shiftDir = seededRandom() < 0.5 ? -1 : 1;
+      const lateralShift = (3.5 + seededRandom() * 3.0) * shiftDir;
       spawnSidePillars(cursorX + lateralShift * 0.5, cursorY - megaVerticalDrop * 0.5, cursorZ, megaAirDistance);
       cursorZ -= megaAirDistance; cursorY -= megaVerticalDrop; cursorX += lateralShift;
       const catchLen = 68, catchWidth = 16.0;
@@ -768,11 +780,11 @@
         const safeInnerW = tunnelW - linerW * 2 - 2.6;
         for (let zOff = 24; zOff <= tunnelLen - 20; zOff += 26) {
           const obsW = 2.3;
-          const obsX = cursorX + (Math.random() - 0.5) * (safeInnerW - obsW);
+          const obsX = cursorX + (seededRandom() - 0.5) * (safeInnerW - obsW);
           addRedBlock(obsX, cursorY, cursorZ - zOff, obsW, 1.85, 1.85);
         }
         for (let zOff = 30; zOff <= tunnelLen - 22; zOff += 34) {
-          const roofObsX = cursorX + (Math.random() - 0.5) * (tunnelW - 4.0);
+          const roofObsX = cursorX + (seededRandom() - 0.5) * (tunnelW - 4.0);
           addRedBlock(roofObsX, roofSurfaceY, cursorZ - zOff, 2.4, 1.7, 1.7);
         }
       }
@@ -787,7 +799,7 @@
     function buildWindyBridgeSection() {
       const name = 'WINDY BRIDGE';
       const segmentCount = 22, segLen = 5.2, bridgeWidth = 5.0;
-      const direction = Math.random() < 0.5 ? 1 : -1;
+      const direction = seededRandom() < 0.5 ? 1 : -1;
       const waveAmp = 5.2;
       spawnSidePillars(cursorX, cursorY, cursorZ, segmentCount * segLen);
       for (let i = 0; i < segmentCount; i++) {
@@ -830,7 +842,7 @@
       spawnSidePillars(cursorX, cursorY, cursorZ, len);
       for (let zOff = 18; zOff <= len - 18; zOff += 22) {
         const obsW = 2.6;
-        const obsX = cursorX + (Math.random() - 0.5) * (width - obsW - 2.0);
+        const obsX = cursorX + (seededRandom() - 0.5) * (width - obsW - 2.0);
         addRedBlock(obsX, cursorY, cursorZ - zOff, obsW, 1.9, 1.8);
       }
       cursorZ -= len;
@@ -839,7 +851,7 @@
 
     function spawnRandomSection() {
       const choices = ['BRIDGE', 'TUNNEL', 'SPLIT_TUNNEL', 'SLALOM', 'MEGA_DROP'];
-      let pick = choices[Math.floor(Math.random() * choices.length)];
+      let pick = choices[Math.floor(seededRandom() * choices.length)];
       if (pick === lastSectionType) pick = choices[(choices.indexOf(pick) + 1) % choices.length];
       lastSectionType = pick;
       if (pick === 'BRIDGE') buildWindyBridgeSection();
@@ -862,7 +874,8 @@
       camera.lookAt(worldLookTarget);
     }
 
-    function resetWorld() {
+    function resetWorld(seedOverride = null) {
+      setMapSeed(seedOverride !== null ? seedOverride : (Math.floor(Math.random() * 2147483646) + 1));
       floorTiles.forEach(t => { if (t.mesh) worldGroup.remove(t.mesh); });
       decorMeshes.forEach(m => worldGroup.remove(m));
       obstacles.forEach(o => worldGroup.remove(o.mesh));
@@ -891,7 +904,7 @@
       beginRun(false);
     }
 
-    function beginRun(multiplayer) {
+    function beginRun(multiplayer, sharedSeed = null) {
       isPlaying = true;
       isSpectating = false;
       rivalScoreVal = 0;
@@ -917,7 +930,7 @@
         document.getElementById('rivalHud').style.display = 'none';
       }
 
-      resetWorld();
+      resetWorld(sharedSeed);
     }
 
     function restartSoloGame() {

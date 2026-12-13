@@ -20,6 +20,7 @@
     .mini-btn:active { transform: scale(0.95); }
     #pointToast { position: fixed; top: 22%; left: 50%; transform: translate(-50%,-50%) scale(0.8); font-size: 26px; font-weight: 900; color: #00ff66; text-shadow: 0 0 14px #00ff66; opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 15; }
     #pointToast.show { opacity: 1; transform: translate(-50%,-80%) scale(1.1); }
+    #spectateBanner { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: rgba(3,12,6,0.94); border: 2px solid #00ff66; box-shadow: 0 0 18px rgba(0,255,102,0.4); border-radius: 12px; padding: 10px 16px; display: flex; align-items: center; gap: 12px; z-index: 18; }
     .overlay { position: fixed; inset: 0; background: rgba(2,7,4,0.92); backdrop-filter: blur(6px); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 16px; z-index: 20; overflow-y: auto; }
     .card { width: 100%; max-width: 430px; background: #051109; border: 2px solid #00ff66; box-shadow: 0 0 25px rgba(0,255,102,0.25); border-radius: 14px; padding: 18px; text-align: center; margin: auto 0; }
     h1 { font-size: 36px; letter-spacing: 5px; font-weight: 900; text-shadow: 0 0 15px #00ff66; margin-bottom: 4px; }
@@ -36,6 +37,8 @@
     .section-title { font-size: 12px; font-weight: 800; letter-spacing: 1px; margin-bottom: 7px; color: #88ffbb; display: flex; justify-content: space-between; align-items: center; }
     .code-banner { display: flex; justify-content: space-between; align-items: center; background: #030a06; border: 1px dashed #00ff66; padding: 9px 12px; border-radius: 8px; margin-top: 8px; }
     .code-text { font-size: 17px; font-weight: 900; letter-spacing: 3px; }
+    .ready-list { background: #030a06; border: 1px solid rgba(0,255,102,0.3); border-radius: 8px; padding: 8px 10px; margin-top: 8px; font-size: 12px; text-align: left; }
+    .ready-row { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; }
     .scroll-list { max-height: 125px; overflow-y: auto; margin-top: 6px; }
     .list-item { display: flex; justify-content: space-between; align-items: center; background: rgba(0,255,102,0.08); padding: 6px 10px; border-radius: 6px; margin-bottom: 5px; font-size: 12px; gap: 6px; }
     .list-item.me { border: 1px solid #00ff66; background: rgba(0,255,102,0.18); font-weight: 800; }
@@ -49,7 +52,7 @@
 <body>
   <div id="hud" class="hidden">
     <div class="hud-box">
-      <div class="score-label">SECTIONS CLEARED</div>
+      <div class="score-label" id="primaryScoreLabel">SECTIONS CLEARED</div>
       <div class="score-val" id="scoreDisplay">0</div>
       <div class="section-badge" id="currentSectionLabel">ENTRY TUNNEL</div>
       <div id="inGameCodeBox" class="hidden">
@@ -67,6 +70,14 @@
 
   <div id="pointToast">+1 SECTION</div>
 
+  <div id="spectateBanner" class="hidden">
+    <div style="text-align:left;">
+      <div style="font-size:10px; letter-spacing:1.2px; color:#88ffbb;">LIVE SPECTATING</div>
+      <div style="font-size:14px; font-weight:900;" id="spectateTargetLabel">RIVAL</div>
+    </div>
+    <button class="mini-btn" style="background:#ff1133; color:#fff; padding:7px 11px;" onclick="leaveRoomFromMatch()">LEAVE ROOM</button>
+  </div>
+
   <div id="touchControls">
     <div class="touch-zone" id="leftZone"></div>
     <div class="touch-zone" id="rightZone"></div>
@@ -78,7 +89,6 @@
       <h1>SLOPE</h1>
       <div class="subtitle">NEON ABYSS // ROOM MULTIPLAYER</div>
 
-      <!-- Locked Name Setup -->
       <div id="nameSetupBox">
         <div class="status-msg" style="margin-bottom:6px;">Choose your player name (locked once set):</div>
         <div class="row" style="margin-top:0;">
@@ -88,7 +98,6 @@
         <div class="status-msg" id="nameStatus" style="color:#ff6677;"></div>
       </div>
 
-      <!-- Active Profile Display -->
       <div id="lockedProfileBox" class="profile-bar hidden">
         <div style="text-align:left;">
           <div>PLAYER: <strong id="lockedPlayerName">---</strong> 🔒</div>
@@ -96,7 +105,7 @@
         </div>
       </div>
 
-      <!-- ROOM CODE AT THE BEGINNING -->
+      <!-- MULTIPLAYER ROOM CODE & BOTH-READY LOBBY -->
       <div class="section" style="margin-top:6px;">
         <div class="section-title">
           <span>MULTIPLAYER ROOM CODE</span>
@@ -116,9 +125,20 @@
             <span class="code-text selectable-code" id="generatedCode" onclick="selectElementText(this)">------</span>
             <button class="mini-btn" onclick="copyCurrentCode(this)">COPY CODE</button>
           </div>
-          <div style="font-size:12px; margin-top:8px; color:#88ffbb;" id="roomMembersText">Waiting for player...</div>
+
+          <div class="ready-list">
+            <div class="ready-row">
+              <span><strong id="myReadyName">YOU</strong></span>
+              <span id="myReadyBadge" style="color:#ffcc00;">NOT READY</span>
+            </div>
+            <div class="ready-row">
+              <span><strong id="rivalReadyName">WAITING FOR PLAYER...</strong></span>
+              <span id="rivalReadyBadge" style="color:#668877;">---</span>
+            </div>
+          </div>
+
           <div class="row" style="margin-top:8px;">
-            <button class="btn" id="startRoomMatchBtn" style="margin:0;" onclick="launchRoomMatch()">START RACE</button>
+            <button class="btn" id="toggleReadyBtn" style="margin:0;" disabled onclick="toggleReadyState()">READY UP</button>
             <button class="btn danger" style="width:auto; padding:0 14px; margin:0;" onclick="leaveRoom()">LEAVE ROOM</button>
           </div>
         </div>
@@ -127,7 +147,6 @@
 
       <button class="btn" id="playSoloBtn" style="margin-top:10px;" onclick="startSolo()">PLAY SOLO</button>
 
-      <!-- DEVICE LEADERBOARD -->
       <div class="section">
         <div class="section-title">
           <span>THIS DEVICE LEADERBOARD</span>
@@ -163,15 +182,24 @@
         <div class="scroll-list" id="overLeaderboard" style="max-height:115px;"></div>
       </div>
 
-      <button class="btn" style="margin-top:10px;" onclick="restartGame()">PLAY AGAIN</button>
-      <button class="btn secondary" onclick="returnToMenu()">BACK TO LOBBY</button>
+      <!-- Solo Actions -->
+      <div id="soloGameOverActions" style="margin-top:10px;">
+        <button class="btn" onclick="restartSoloGame()">PLAY AGAIN</button>
+        <button class="btn secondary" onclick="returnToMenu()">BACK TO LOBBY</button>
+      </div>
+
+      <!-- Multiplayer Actions: Spectate or Leave while rival is still alive; Ready Up once both finished -->
+      <div id="mpGameOverActions" class="hidden" style="margin-top:10px;">
+        <button class="btn" id="spectateRivalBtn" onclick="enterSpectateMode()">SPECTATE OTHER PLAYER</button>
+        <button class="btn hidden" id="mpReadyNextBtn" onclick="returnToRoomReadyLobby()">READY FOR NEXT MATCH</button>
+        <button class="btn danger" onclick="leaveRoomFromMatch()">LEAVE ROOM</button>
+      </div>
     </div>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
   <script>
-    // --- DEVICE-LOCAL STORAGE, LOCKED NAME & LEADERBOARD ---
     const DEVICE_SCORES_KEY = 'slope_device_leaderboard_v1';
     const DEVICE_NAME_KEY = 'slope_locked_player_name_v1';
 
@@ -187,8 +215,11 @@
     let peer = null;
     let conn = null;
     let connectedRivalName = '';
+    let myReady = false;
+    let rivalReady = false;
     let rivalScoreVal = 0;
     let rivalAlive = true;
+    let isSpectating = false;
 
     function updateNameUI() {
       if (playerName) {
@@ -216,6 +247,7 @@
       localStorage.setItem(DEVICE_NAME_KEY, playerName);
       statusEl.innerText = '';
       updateNameUI();
+      updateRoomLobbyUI();
       renderDeviceLeaderboard();
     }
 
@@ -272,7 +304,8 @@
 
     updateNameUI();
     renderDeviceLeaderboard();
-        // --- PERSISTENT MULTIPLAYER ROOMS (NO SOLO WHILE IN ROOM) ---
+    
+    // --- BOTH-PLAYER READY SYSTEM & PERSISTENT ROOMS ---
     function generateCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let res = '';
@@ -311,14 +344,55 @@
         document.getElementById('hudRoomCode').innerText = activeRoomCode;
         document.getElementById('overRoomCode').innerText = activeRoomCode;
 
-        const memberLabel = connectedRivalName
-          ? `PLAYERS: ${playerName} & ${connectedRivalName}`
-          : `PLAYERS: ${playerName} (Share code & wait for friend...)`;
-        document.getElementById('roomMembersText').innerText = memberLabel;
-        document.getElementById('startRoomMatchBtn').disabled = !connectedRivalName;
+        document.getElementById('myReadyName').innerText = (playerName || 'YOU') + ' (YOU)';
+        const myBadge = document.getElementById('myReadyBadge');
+        myBadge.innerText = myReady ? 'READY ✓' : 'NOT READY';
+        myBadge.style.color = myReady ? '#00ff66' : '#ffcc00';
+
+        const rNameEl = document.getElementById('rivalReadyName');
+        const rBadgeEl = document.getElementById('rivalReadyBadge');
+        const readyBtn = document.getElementById('toggleReadyBtn');
+
+        if (connectedRivalName) {
+          rNameEl.innerText = connectedRivalName;
+          rBadgeEl.innerText = rivalReady ? 'READY ✓' : 'NOT READY';
+          rBadgeEl.style.color = rivalReady ? '#00ff66' : '#ffcc00';
+          readyBtn.disabled = false;
+          readyBtn.innerText = myReady ? 'UNREADY (WAITING FOR ' + connectedRivalName.toUpperCase() + ')' : 'READY UP';
+          readyBtn.className = myReady ? 'btn secondary' : 'btn';
+        } else {
+          rNameEl.innerText = 'WAITING FOR PLAYER...';
+          rBadgeEl.innerText = '---';
+          rBadgeEl.style.color = '#668877';
+          readyBtn.disabled = true;
+          readyBtn.innerText = 'WAITING FOR PLAYER';
+          readyBtn.className = 'btn';
+        }
       } else {
         document.getElementById('noRoomControls').classList.remove('hidden');
         document.getElementById('activeRoomPanel').classList.add('hidden');
+      }
+    }
+
+    function toggleReadyState() {
+      if (!activeRoomCode || !conn || !conn.open) return;
+      myReady = !myReady;
+      conn.send({ type: 'ready_state', ready: myReady });
+      updateRoomLobbyUI();
+      checkBothReadyToStart();
+    }
+
+    function checkBothReadyToStart() {
+      if (myReady && rivalReady && connectedRivalName && conn && conn.open) {
+        document.getElementById('mpStatus').innerText = 'BOTH READY! STARTING RACE...';
+        if (isRoomHost) {
+          setTimeout(() => {
+            if (myReady && rivalReady && conn && conn.open) {
+              conn.send({ type: 'start_match' });
+              beginRun(true);
+            }
+          }, 350);
+        }
       }
     }
 
@@ -328,12 +402,14 @@
       activeRoomCode = generateCode();
       isRoomHost = true;
       connectedRivalName = '';
+      myReady = false;
+      rivalReady = false;
       document.getElementById('mpStatus').innerText = 'Creating room ' + activeRoomCode + '...';
       updateRoomLobbyUI();
 
       peer = new Peer('SLOPE-ABYSS-' + activeRoomCode);
       peer.on('open', () => {
-        document.getElementById('mpStatus').innerText = 'Room active! Give this code to your friend.';
+        document.getElementById('mpStatus').innerText = 'Room active! Share this code so both can ready up.';
         updateRoomLobbyUI();
       });
 
@@ -359,6 +435,8 @@
       activeRoomCode = code;
       isRoomHost = false;
       connectedRivalName = '';
+      myReady = false;
+      rivalReady = false;
       document.getElementById('mpStatus').innerText = 'Joining room ' + code + '...';
       updateRoomLobbyUI();
 
@@ -376,48 +454,77 @@
 
     function setupPeerConnection() {
       conn.on('open', () => {
-        conn.send({ type: 'hello', name: playerName });
-        document.getElementById('mpStatus').innerText = 'Connected in room ' + activeRoomCode + '!';
+        conn.send({ type: 'hello', name: playerName, ready: myReady });
+        document.getElementById('mpStatus').innerText = 'Connected in room ' + activeRoomCode + '! Both players click READY UP.';
         updateRoomLobbyUI();
       });
 
       conn.on('data', (data) => {
         if (data.type === 'hello') {
           connectedRivalName = data.name;
+          rivalReady = Boolean(data.ready);
           document.getElementById('rivalName').innerText = connectedRivalName.toUpperCase();
-          document.getElementById('mpStatus').innerText = connectedRivalName + ' is in the room!';
+          document.getElementById('mpStatus').innerText = connectedRivalName + ' joined! Both players ready up to start.';
           updateRoomLobbyUI();
+        } else if (data.type === 'ready_state') {
+          rivalReady = Boolean(data.ready);
+          updateRoomLobbyUI();
+          checkBothReadyToStart();
         } else if (data.type === 'start_match') {
           beginRun(true);
         } else if (data.type === 'score') {
           rivalScoreVal = data.score;
           document.getElementById('rivalScore').innerText = rivalScoreVal;
+          if (isSpectating) {
+            document.getElementById('scoreDisplay').innerText = rivalScoreVal;
+          }
+        } else if (data.type === 'pos') {
+          rivalRemotePos.x = data.x;
+          rivalRemotePos.y = data.y;
+          rivalRemotePos.z = data.z;
+          rivalRemotePos.sec = data.sec || 'RACING';
+          if (isSpectating) {
+            document.getElementById('currentSectionLabel').innerText = rivalRemotePos.sec;
+          }
         } else if (data.type === 'crash') {
           rivalAlive = false;
           rivalScoreVal = data.score;
           document.getElementById('rivalScore').innerText = rivalScoreVal;
           document.getElementById('rivalStatus').innerText = 'CRASHED';
+          if (isSpectating) {
+            exitSpectateToSummary();
+          } else if (!isPlaying) {
+            updateGameOverMultiplayerButtons();
+          }
           checkMultiplayerWinner();
         } else if (data.type === 'leave_room') {
           connectedRivalName = '';
+          rivalReady = false;
+          rivalAlive = false;
           conn = null;
           document.getElementById('mpStatus').innerText = 'Other player left the room.';
+          if (isSpectating) {
+            exitSpectateToSummary();
+          } else if (!isPlaying) {
+            updateGameOverMultiplayerButtons();
+          }
           updateRoomLobbyUI();
         }
       });
 
       conn.on('close', () => {
         connectedRivalName = '';
+        rivalReady = false;
+        rivalAlive = false;
         conn = null;
-        document.getElementById('mpStatus').innerText = 'Connection closed — you are still in room ' + activeRoomCode + '.';
+        document.getElementById('mpStatus').innerText = 'Other player disconnected — you are still in room ' + activeRoomCode + '.';
+        if (isSpectating) {
+          exitSpectateToSummary();
+        } else if (!isPlaying) {
+          updateGameOverMultiplayerButtons();
+        }
         updateRoomLobbyUI();
       });
-    }
-
-    function launchRoomMatch() {
-      if (!activeRoomCode || !conn || !conn.open) return;
-      conn.send({ type: 'start_match' });
-      beginRun(true);
     }
 
     function leaveRoom() {
@@ -433,8 +540,25 @@
       activeRoomCode = '';
       isRoomHost = false;
       connectedRivalName = '';
+      myReady = false;
+      rivalReady = false;
+      isSpectating = false;
       document.getElementById('mpStatus').innerText = 'You left the room.';
       updateRoomLobbyUI();
+    }
+
+    function leaveRoomFromMatch() {
+      isPlaying = false;
+      isFalling = false;
+      isSpectating = false;
+      document.getElementById('spectateBanner').classList.add('hidden');
+      document.getElementById('gameOverOverlay').classList.add('hidden');
+      document.getElementById('hud').classList.add('hidden');
+      document.getElementById('touchControls').style.display = 'none';
+      leaveRoom();
+      document.getElementById('menuOverlay').classList.remove('hidden');
+      updateNameUI();
+      renderDeviceLeaderboard();
     }
 
     // --- THREE.JS STRICTLY GREEN & RED DOWNHILL ENGINE ---
@@ -465,12 +589,21 @@
     ball.add(new THREE.LineSegments(new THREE.WireframeGeometry(ballGeo), new THREE.LineBasicMaterial({ color: 0x99ffbb })));
     worldGroup.add(ball);
 
+    const rivalBall = new THREE.Mesh(ballGeo, new THREE.MeshBasicMaterial({ color: 0x00ff66 }));
+    rivalBall.add(new THREE.LineSegments(new THREE.WireframeGeometry(ballGeo), new THREE.LineBasicMaterial({ color: 0xffffff })));
+    rivalBall.visible = false;
+    worldGroup.add(rivalBall);
+
+    let rivalRemotePos = { x: 0, y: ballRadius, z: 0, sec: 'ENTRY TUNNEL' };
+    let lastPosSendTime = 0;
+
     let floorTiles = [], decorMeshes = [], obstacles = [], sectionGates = [];
     let isPlaying = false, isFalling = false, fallTimer = 0;
     let score = 0, speed = 0.96, ballVel = { x: 0, y: 0 }, moveLeft = false, moveRight = false;
     let cursorZ = 0, cursorX = 0, cursorY = 0, lastSectionType = '', lastFrameTime = performance.now();
 
     function showPointToast(sectionLabel) {
+      if (isSpectating) return;
       const toast = document.getElementById('pointToast');
       toast.innerText = `+1 ${sectionLabel}`;
       toast.classList.add('show');
@@ -718,12 +851,13 @@
 
     function updateCameraPosition() {
       worldGroup.updateMatrixWorld(true);
-      const localCamPos = new THREE.Vector3(ball.position.x, ball.position.y + 4.3, ball.position.z + 8.6);
-      const localLookTarget = new THREE.Vector3(ball.position.x, ball.position.y - 0.6, ball.position.z - 18);
+      const targetBall = isSpectating ? rivalBall : ball;
+      const localCamPos = new THREE.Vector3(targetBall.position.x, targetBall.position.y + 4.3, targetBall.position.z + 8.6);
+      const localLookTarget = new THREE.Vector3(targetBall.position.x, targetBall.position.y - 0.6, targetBall.position.z - 18);
       const worldCamPos = localCamPos.applyMatrix4(worldGroup.matrixWorld);
       const worldLookTarget = localLookTarget.applyMatrix4(worldGroup.matrixWorld);
       camera.position.x = worldCamPos.x;
-      camera.position.y += (worldCamPos.y - camera.position.y) * (isFalling ? 0.35 : 0.25);
+      camera.position.y += (worldCamPos.y - camera.position.y) * ((isFalling || isSpectating) ? 0.35 : 0.25);
       camera.position.z = worldCamPos.z;
       camera.lookAt(worldLookTarget);
     }
@@ -736,11 +870,16 @@
       cursorZ = 6; cursorX = 0; cursorY = 0; score = 0; speed = 0.96;
       ballVel = { x: 0, y: 0 }; lastSectionType = ''; isFalling = false; fallTimer = 0;
       lastFrameTime = performance.now();
+      document.getElementById('primaryScoreLabel').innerText = 'SECTIONS CLEARED';
       document.getElementById('scoreDisplay').innerText = '0';
       document.getElementById('currentSectionLabel').innerText = 'ENTRY TUNNEL';
       buildStartingTunnel();
       for (let i = 0; i < 6; i++) spawnRandomSection();
+      ball.visible = true;
       ball.position.set(0, ballRadius, 0);
+      rivalBall.visible = false;
+      rivalRemotePos = { x: 0, y: ballRadius, z: 0, sec: 'ENTRY TUNNEL' };
+      rivalBall.position.set(0, ballRadius, 0);
       worldGroup.updateMatrixWorld(true);
       camera.position.copy(new THREE.Vector3(0, ballRadius + 4.3, 8.6).applyMatrix4(worldGroup.matrixWorld));
       camera.lookAt(new THREE.Vector3(0, 0.5, -18).applyMatrix4(worldGroup.matrixWorld));
@@ -754,11 +893,15 @@
 
     function beginRun(multiplayer) {
       isPlaying = true;
+      isSpectating = false;
       rivalScoreVal = 0;
       rivalAlive = true;
+      myReady = false;
+      rivalReady = false;
 
       document.getElementById('menuOverlay').classList.add('hidden');
       document.getElementById('gameOverOverlay').classList.add('hidden');
+      document.getElementById('spectateBanner').classList.add('hidden');
       document.getElementById('hud').classList.remove('hidden');
       document.getElementById('touchControls').style.display = 'flex';
 
@@ -777,22 +920,16 @@
       resetWorld();
     }
 
-    function restartGame() {
-      if (activeRoomCode) {
-        if (conn && conn.open) {
-          conn.send({ type: 'start_match' });
-          beginRun(true);
-        } else {
-          returnToMenu();
-        }
-      } else {
-        beginRun(false);
-      }
+    function restartSoloGame() {
+      if (activeRoomCode) return;
+      beginRun(false);
     }
 
     function returnToMenu() {
       isPlaying = false;
       isFalling = false;
+      isSpectating = false;
+      document.getElementById('spectateBanner').classList.add('hidden');
       document.getElementById('gameOverOverlay').classList.add('hidden');
       document.getElementById('hud').classList.add('hidden');
       document.getElementById('touchControls').style.display = 'none';
@@ -800,6 +937,56 @@
       updateRoomLobbyUI();
       updateNameUI();
       renderDeviceLeaderboard();
+    }
+
+    function returnToRoomReadyLobby() {
+      if (activeRoomCode && rivalAlive && conn && conn.open) return;
+      myReady = false;
+      rivalReady = false;
+      if (conn && conn.open) {
+        conn.send({ type: 'ready_state', ready: false });
+      }
+      returnToMenu();
+    }
+
+    function enterSpectateMode() {
+      if (!activeRoomCode || !rivalAlive || !conn || !conn.open) return;
+      isSpectating = true;
+      ball.visible = false;
+      rivalBall.visible = true;
+      rivalBall.position.set(rivalRemotePos.x, rivalRemotePos.y, rivalRemotePos.z);
+
+      document.getElementById('gameOverOverlay').classList.add('hidden');
+      document.getElementById('hud').classList.remove('hidden');
+      document.getElementById('spectateBanner').classList.remove('hidden');
+      document.getElementById('spectateTargetLabel').innerText = (connectedRivalName || 'RIVAL').toUpperCase();
+      document.getElementById('primaryScoreLabel').innerText = (connectedRivalName || 'RIVAL').toUpperCase() + ' SCORE';
+      document.getElementById('scoreDisplay').innerText = rivalScoreVal;
+      document.getElementById('currentSectionLabel').innerText = rivalRemotePos.sec || 'RACING';
+    }
+
+    function exitSpectateToSummary() {
+      isSpectating = false;
+      rivalBall.visible = false;
+      document.getElementById('spectateBanner').classList.add('hidden');
+      document.getElementById('hud').classList.add('hidden');
+      document.getElementById('gameOverOverlay').classList.remove('hidden');
+      updateGameOverMultiplayerButtons();
+      checkMultiplayerWinner();
+    }
+
+    function updateGameOverMultiplayerButtons() {
+      const rivalStillGoing = Boolean(activeRoomCode && rivalAlive && conn && conn.open);
+      const specBtn = document.getElementById('spectateRivalBtn');
+      const readyNextBtn = document.getElementById('mpReadyNextBtn');
+
+      if (rivalStillGoing) {
+        specBtn.classList.remove('hidden');
+        readyNextBtn.classList.add('hidden');
+      } else {
+        specBtn.classList.add('hidden');
+        readyNextBtn.classList.remove('hidden');
+      }
     }
 
     function startFallingSequence() {
@@ -812,7 +999,9 @@
     function triggerGameOver() {
       isPlaying = false;
       isFalling = false;
+      isSpectating = false;
       document.getElementById('touchControls').style.display = 'none';
+      document.getElementById('hud').classList.add('hidden');
 
       document.getElementById('finalScore').innerText = score;
       recordDeviceScore(score);
@@ -820,12 +1009,17 @@
       if (activeRoomCode) {
         document.getElementById('gameOverCodeBox').classList.remove('hidden');
         document.getElementById('overRoomCode').innerText = activeRoomCode;
+        document.getElementById('soloGameOverActions').classList.add('hidden');
+        document.getElementById('mpGameOverActions').classList.remove('hidden');
         if (conn && conn.open) {
           conn.send({ type: 'crash', score: score });
         }
+        updateGameOverMultiplayerButtons();
         checkMultiplayerWinner();
       } else {
         document.getElementById('gameOverCodeBox').classList.add('hidden');
+        document.getElementById('soloGameOverActions').classList.remove('hidden');
+        document.getElementById('mpGameOverActions').classList.add('hidden');
         document.getElementById('matchResultText').innerText = 'SOLO RUN COMPLETE';
       }
 
@@ -834,7 +1028,7 @@
 
     function checkMultiplayerWinner() {
       const resEl = document.getElementById('matchResultText');
-      if (rivalAlive) resEl.innerText = (connectedRivalName || 'RIVAL') + ' IS STILL ROLLING...';
+      if (rivalAlive) resEl.innerText = (connectedRivalName || 'RIVAL') + ' IS STILL RACING — SPECTATE OR LEAVE ROOM';
       else if (score > rivalScoreVal) resEl.innerText = `YOU WIN! (${score} vs ${rivalScoreVal})`;
       else if (score < rivalScoreVal) resEl.innerText = `${connectedRivalName || 'RIVAL'} WINS! (${rivalScoreVal} vs ${score})`;
       else resEl.innerText = `TIE GAME! (${score})`;
@@ -941,6 +1135,17 @@
           if (fallTimer >= 1.1) triggerGameOver();
         }
 
+        if (activeRoomCode && conn && conn.open && now - lastPosSendTime > 45) {
+          lastPosSendTime = now;
+          conn.send({
+            type: 'pos',
+            x: Number(ball.position.x.toFixed(2)),
+            y: Number(ball.position.y.toFixed(2)),
+            z: Number(ball.position.z.toFixed(2)),
+            sec: document.getElementById('currentSectionLabel').innerText
+          });
+        }
+
         if (ball.position.z - 260 < cursorZ) spawnRandomSection();
         while (floorTiles.length > 0 && floorTiles[0].endZ > ball.position.z + 60) {
           const old = floorTiles.shift();
@@ -950,6 +1155,25 @@
           worldGroup.remove(decorMeshes.shift());
         }
         while (obstacles.length > 0 && obstacles[0].z > ball.position.z + 60) {
+          worldGroup.remove(obstacles.shift().mesh);
+        }
+
+        updateCameraPosition();
+      } else if (isSpectating) {
+        rivalBall.position.x += (rivalRemotePos.x - rivalBall.position.x) * 0.28;
+        rivalBall.position.y += (rivalRemotePos.y - rivalBall.position.y) * 0.28;
+        rivalBall.position.z += (rivalRemotePos.z - rivalBall.position.z) * 0.28;
+        rivalBall.rotation.x -= 1.2 * dt;
+
+        if (rivalBall.position.z - 260 < cursorZ) spawnRandomSection();
+        while (floorTiles.length > 0 && floorTiles[0].endZ > rivalBall.position.z + 60) {
+          const old = floorTiles.shift();
+          if (old.mesh) worldGroup.remove(old.mesh);
+        }
+        while (decorMeshes.length > 0 && decorMeshes[0].position.z > rivalBall.position.z + 85) {
+          worldGroup.remove(decorMeshes.shift());
+        }
+        while (obstacles.length > 0 && obstacles[0].z > rivalBall.position.z + 60) {
           worldGroup.remove(obstacles.shift().mesh);
         }
 

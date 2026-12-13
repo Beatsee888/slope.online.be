@@ -10,35 +10,38 @@
     canvas { display: block; width: 100%; height: 100%; }
     .selectable-code { user-select: text !important; -webkit-user-select: text !important; cursor: text; font-family: monospace; background: rgba(0,255,102,0.14); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(0,255,102,0.45); color: #00ff66; letter-spacing: 2px; }
     #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 15; }
-    .hud-box { background: rgba(3,12,6,0.88); border: 1.5px solid #00ff66; box-shadow: 0 0 12px rgba(0,255,102,0.3); padding: 8px 14px; border-radius: 8px; pointer-events: auto; }
+    .hud-box { background: rgba(3,12,6,0.90); border: 1.5px solid #00ff66; box-shadow: 0 0 12px rgba(0,255,102,0.3); padding: 8px 14px; border-radius: 8px; pointer-events: auto; }
     .score-label { font-size: 11px; letter-spacing: 1.5px; opacity: 0.85; }
     .score-val { font-size: 28px; font-weight: 800; text-shadow: 0 0 8px #00ff66; }
     .section-badge { font-size: 11px; font-weight: 800; color: #66ffaa; letter-spacing: 1px; margin-top: 2px; }
     #inGameCodeBox { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; }
     .mini-btn { background: #00ff66; color: #021006; border: none; border-radius: 5px; padding: 5px 10px; font-weight: 800; font-size: 11px; cursor: pointer; }
+    .mini-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .mini-btn:active { transform: scale(0.95); }
     #pointToast { position: fixed; top: 22%; left: 50%; transform: translate(-50%,-50%) scale(0.8); font-size: 26px; font-weight: 900; color: #00ff66; text-shadow: 0 0 14px #00ff66; opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 15; }
     #pointToast.show { opacity: 1; transform: translate(-50%,-80%) scale(1.1); }
-    #bottomCodeBar { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 8px; background: rgba(3,12,6,0.96); border: 1.5px solid #00ff66; padding: 8px 14px; border-radius: 999px; box-shadow: 0 0 18px rgba(0,255,102,0.4); white-space: nowrap; }
-    #sourceCodeBox { width: 100%; height: 210px; margin-top: 10px; background: #020804; color: #88ffbb; border: 1.5px solid #00ff66; border-radius: 8px; padding: 8px; font-family: monospace; font-size: 11px; resize: none; user-select: text !important; -webkit-user-select: text !important; }
-    .overlay { position: fixed; inset: 0; background: rgba(2,7,4,0.91); backdrop-filter: blur(6px); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 18px 18px 72px 18px; z-index: 20; overflow-y: auto; }
-    .card { width: 100%; max-width: 420px; background: #051109; border: 2px solid #00ff66; box-shadow: 0 0 25px rgba(0,255,102,0.25); border-radius: 14px; padding: 18px; text-align: center; margin: auto 0; }
-    h1 { font-size: 38px; letter-spacing: 5px; font-weight: 900; text-shadow: 0 0 15px #00ff66; margin-bottom: 4px; }
-    .subtitle { font-size: 11px; color: #88ffbb; margin-bottom: 14px; letter-spacing: 1px; }
+    .overlay { position: fixed; inset: 0; background: rgba(2,7,4,0.92); backdrop-filter: blur(6px); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 16px; z-index: 20; overflow-y: auto; }
+    .card { width: 100%; max-width: 430px; background: #051109; border: 2px solid #00ff66; box-shadow: 0 0 25px rgba(0,255,102,0.25); border-radius: 14px; padding: 18px; text-align: center; margin: auto 0; }
+    h1 { font-size: 36px; letter-spacing: 5px; font-weight: 900; text-shadow: 0 0 15px #00ff66; margin-bottom: 4px; }
+    .subtitle { font-size: 11px; color: #88ffbb; margin-bottom: 12px; letter-spacing: 1px; }
     .btn { width: 100%; padding: 12px; margin: 6px 0; border-radius: 8px; border: 1.5px solid #00ff66; background: #00ff66; color: #021006; font-weight: 800; font-size: 14px; letter-spacing: 1px; cursor: pointer; transition: 0.15s; }
     .btn.secondary { background: transparent; color: #00ff66; }
-    .btn:active { transform: scale(0.98); }
+    .btn.danger { background: #ff1133; border-color: #ff1133; color: #fff; }
+    .btn:disabled { opacity: 0.38; cursor: not-allowed; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
     .row { display: flex; gap: 8px; margin-top: 8px; }
     input { width: 100%; padding: 10px; border-radius: 8px; border: 1.5px solid #00ff66; background: #030a06; color: #00ff66; font-size: 14px; font-weight: 700; outline: none; user-select: text !important; -webkit-user-select: text !important; }
     input::placeholder { color: #2f7a4d; }
-    .section { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(0,255,102,0.25); text-align: left; }
-    .section-title { font-size: 12px; font-weight: 800; letter-spacing: 1px; margin-bottom: 8px; color: #88ffbb; display: flex; justify-content: space-between; align-items: center; }
-    .code-banner { display: flex; justify-content: space-between; align-items: center; background: #030a06; border: 1px dashed #00ff66; padding: 10px 12px; border-radius: 8px; margin-top: 8px; }
-    .code-text { font-size: 18px; font-weight: 900; letter-spacing: 3px; }
-    .scroll-list { max-height: 125px; overflow-y: auto; margin-top: 6px; }
-    .list-item { display: flex; justify-content: space-between; align-items: center; background: rgba(0,255,102,0.08); padding: 6px 10px; border-radius: 6px; margin-bottom: 5px; font-size: 12px; }
+    .section { margin-top: 13px; padding-top: 11px; border-top: 1px solid rgba(0,255,102,0.25); text-align: left; }
+    .section-title { font-size: 12px; font-weight: 800; letter-spacing: 1px; margin-bottom: 7px; color: #88ffbb; display: flex; justify-content: space-between; align-items: center; }
+    .code-banner { display: flex; justify-content: space-between; align-items: center; background: #030a06; border: 1px dashed #00ff66; padding: 9px 12px; border-radius: 8px; margin-top: 8px; }
+    .code-text { font-size: 17px; font-weight: 900; letter-spacing: 3px; }
+    .scroll-list { max-height: 115px; overflow-y: auto; margin-top: 6px; }
+    .list-item { display: flex; justify-content: space-between; align-items: center; background: rgba(0,255,102,0.08); padding: 6px 10px; border-radius: 6px; margin-bottom: 5px; font-size: 12px; gap: 6px; }
     .list-item.me { border: 1px solid #00ff66; background: rgba(0,255,102,0.18); font-weight: 800; }
     .status-msg { font-size: 12px; color: #88ffbb; margin-top: 6px; min-height: 15px; }
+    .invite-toast { background: rgba(0,255,102,0.16); border: 1px solid #00ff66; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+    .profile-bar { display: flex; justify-content: space-between; align-items: center; background: rgba(0,255,102,0.1); border: 1px solid rgba(0,255,102,0.4); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; font-size: 12px; }
     #touchControls { position: fixed; inset: 0; display: none; z-index: 5; }
     .touch-zone { flex: 1; height: 100%; }
     .hidden { display: none !important; }
@@ -50,10 +53,10 @@
       <div class="score-label">SECTIONS CLEARED</div>
       <div class="score-val" id="scoreDisplay">0</div>
       <div class="section-badge" id="currentSectionLabel">ENTRY TUNNEL</div>
-      <div id="inGameCodeBox">
-        <span>CODE:</span>
-        <strong id="hudRoomCode" class="selectable-code" onclick="selectElementText(this)">SOLO</strong>
-        <button class="mini-btn" id="hudCopyBtn" onclick="copyCurrentCode(this)">COPY</button>
+      <div id="inGameCodeBox" class="hidden">
+        <span>ROOM:</span>
+        <strong id="hudRoomCode" class="selectable-code" onclick="selectElementText(this)">------</strong>
+        <button class="mini-btn" onclick="copyCurrentCode(this)">COPY</button>
       </div>
     </div>
     <div class="hud-box" id="rivalHud" style="display:none; text-align:right;">
@@ -62,47 +65,102 @@
       <div style="font-size:11px; color:#ff6677;" id="rivalStatus">RACING</div>
     </div>
   </div>
+
   <div id="pointToast">+1 SECTION</div>
+
   <div id="touchControls">
     <div class="touch-zone" id="leftZone"></div>
     <div class="touch-zone" id="rightZone"></div>
   </div>
-  <div class="overlay" id="menuOverlay">
+
+  <div class="overlay" id="authOverlay">
     <div class="card">
       <h1>SLOPE</h1>
-      <div class="subtitle">NEON ABYSS // FINAL EDITION</div>
-      <input type="text" id="playerNameInput" placeholder="Your Nickname (e.g. NeonKing)" maxlength="14" />
-      <button class="btn" style="margin-top:10px;" onclick="startSolo()">PLAY SOLO</button>
+      <div class="subtitle">PLAYER ACCOUNT // PERMANENT NAME</div>
+      <div class="status-msg" style="margin-bottom:8px;">Register a permanent name (cannot be changed later) or sign in to load your score &amp; friends.</div>
+
+      <input type="text" id="authUsernameInput" placeholder="Enter Player Name (3-14 chars)" maxlength="14" />
+      <div style="margin-top:8px;">
+        <input type="password" id="authPasswordInput" placeholder="Optional Password (leave blank if none)" maxlength="24" />
+      </div>
+
+      <button class="btn" style="margin-top:12px;" onclick="handleAuthSubmit()">REGISTER / SIGN IN</button>
+      <div class="status-msg" id="authStatus" style="color:#ff6677;"></div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="menuOverlay">
+    <div class="card">
+      <h1>SLOPE</h1>
+      <div class="subtitle">NEON ABYSS // MULTIPLAYER LOBBY</div>
+
+      <div class="profile-bar">
+        <div style="text-align:left;">
+          <div>PLAYER: <strong id="lockedPlayerName">---</strong> 🔒</div>
+          <div style="font-size:11px; color:#88ffbb;">PERSONAL BEST: <strong id="menuPersonalBest">0</strong> PTS</div>
+        </div>
+        <button class="mini-btn" style="background:transparent; color:#00ff66; border:1px solid #00ff66;" onclick="signOut()">SIGN OUT</button>
+      </div>
+
+      <div id="incomingInvitesArea"></div>
+
+      <button class="btn" id="playSoloBtn" onclick="startSolo()">PLAY SOLO</button>
+
       <div class="section">
         <div class="section-title">
-          <span>GLOBAL LEADERBOARD</span>
-          <span id="lbSyncBadge" style="font-size:10px; opacity:0.8;">LIVE</span>
+          <span>MULTIPLAYER ROOM</span>
+          <span id="roomStateBadge" style="font-size:10px;">NOT IN ROOM</span>
         </div>
-        <div class="scroll-list" id="menuLeaderboard"></div>
-      </div>
-      <div class="section">
-        <div class="section-title">MULTIPLAYER ROOMS</div>
-        <button class="btn secondary" onclick="hostRoom()">CREATE ROOM CODE</button>
-        <div id="hostCodeArea" class="code-banner hidden">
-          <span class="code-text selectable-code" id="generatedCode" onclick="selectElementText(this)">------</span>
-          <button class="mini-btn" onclick="copyCurrentCode(this)">COPY CODE</button>
+
+        <div id="noRoomControls">
+          <button class="btn secondary" onclick="hostRoom()">CREATE ROOM</button>
+          <div class="row">
+            <input type="text" id="joinCodeInput" placeholder="ENTER 6-DIGIT CODE" maxlength="6" style="text-transform:uppercase;" />
+            <button class="btn" style="width:auto; padding:0 18px; margin:0;" onclick="joinRoom()">JOIN</button>
+          </div>
         </div>
-        <div class="row">
-          <input type="text" id="joinCodeInput" placeholder="ENTER 6-DIGIT CODE" maxlength="6" style="text-transform:uppercase;" />
-          <button class="btn" style="width:auto; padding:0 18px; margin:0;" onclick="joinRoom()">JOIN</button>
+
+        <div id="activeRoomPanel" class="hidden">
+          <div class="code-banner">
+            <span class="code-text selectable-code" id="generatedCode" onclick="selectElementText(this)">------</span>
+            <button class="mini-btn" onclick="copyCurrentCode(this)">COPY CODE</button>
+          </div>
+          <div style="font-size:12px; margin-top:8px; color:#88ffbb;" id="roomMembersText">Waiting for player...</div>
+          <div class="row" style="margin-top:8px;">
+            <button class="btn" id="startRoomMatchBtn" style="margin:0;" onclick="launchRoomMatch()">START RACE</button>
+            <button class="btn danger" style="width:auto; padding:0 14px; margin:0;" onclick="leaveRoom()">LEAVE ROOM</button>
+          </div>
         </div>
         <div class="status-msg" id="mpStatus"></div>
       </div>
+
       <div class="section">
-        <div class="section-title">FRIENDS LIST</div>
-        <div class="row">
-          <input type="text" id="friendNameInput" placeholder="Add friend's nickname..." maxlength="16" />
-          <button class="btn secondary" style="width:auto; padding:0 14px; margin:0;" onclick="addFriend()">+ ADD</button>
+        <div class="section-title">
+          <span>FRIENDS &amp; REQUESTS</span>
+          <button class="mini-btn" style="padding:2px 7px; font-size:10px;" onclick="syncRegistry(true)">REFRESH</button>
         </div>
-        <div class="scroll-list" id="friendList" style="max-height:85px;"></div>
+        <div class="row">
+          <input type="text" id="friendNameInput" placeholder="Registered player name..." maxlength="14" />
+          <button class="btn secondary" style="width:auto; padding:0 12px; margin:0;" onclick="sendFriendRequest()">+ REQUEST</button>
+        </div>
+        <div class="status-msg" id="friendStatus"></div>
+        <div id="pendingRequestsBox" class="hidden" style="margin-top:6px;">
+          <div style="font-size:11px; color:#00ff66; font-weight:800; margin-bottom:4px;">INCOMING FRIEND REQUESTS:</div>
+          <div class="scroll-list" id="pendingRequestsList" style="max-height:75px;"></div>
+        </div>
+        <div class="scroll-list" id="friendList" style="max-height:95px;"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <span>GLOBAL TOP 10</span>
+          <span id="lbSyncBadge" style="font-size:10px; opacity:0.85;">SYNCING</span>
+        </div>
+        <div class="scroll-list" id="menuLeaderboard"></div>
       </div>
     </div>
   </div>
+
   <div class="overlay hidden" id="gameOverOverlay">
     <div class="card">
       <h1 style="color:#ff1133; text-shadow:0 0 15px #ff1133; font-size:34px;">CRASHED</h1>
@@ -110,7 +168,7 @@
       <div style="margin: 10px 0;">
         <div class="score-label">SECTIONS CROSSED</div>
         <div class="score-val" id="finalScore" style="font-size:44px;">0</div>
-        <div style="font-size:13px; color:#88ffbb; margin-top:4px;">YOUR BEST: <span id="bestScore">0</span></div>
+        <div style="font-size:13px; color:#88ffbb; margin-top:4px;">YOUR PERSONAL BEST: <span id="bestScore">0</span></div>
       </div>
       <div id="gameOverCodeBox" class="code-banner hidden" style="margin-bottom:10px;">
         <span style="font-size:13px;">ROOM: <strong id="overRoomCode" class="selectable-code" onclick="selectElementText(this)">------</strong></span>
@@ -124,225 +182,537 @@
         <div class="scroll-list" id="overLeaderboard" style="max-height:115px;"></div>
       </div>
       <button class="btn" style="margin-top:10px;" onclick="restartGame()">PLAY AGAIN</button>
-      <button class="btn secondary" onclick="returnToMenu()">MAIN MENU</button>
+      <button class="btn secondary" onclick="returnToMenu()">BACK TO LOBBY</button>
     </div>
   </div>
-  <div class="overlay hidden" id="sourceOverlay" style="z-index: 45;">
-    <div class="card">
-      <h1 style="font-size:24px; letter-spacing:2px;">HTML SOURCE CODE</h1>
-      <div class="subtitle">ALL CODE SELECTED — COPY & PASTE INTO GITHUB</div>
-      <textarea id="sourceCodeBox" readonly></textarea>
-      <div class="row" style="margin-top:10px;">
-        <button class="btn secondary" style="margin:0;" onclick="selectAllHtmlSource()">SELECT ALL</button>
-        <button class="btn" style="margin:0;" onclick="copyAllHtmlSource(this)">COPY HTML</button>
-      </div>
-      <button class="btn secondary" style="margin-top:8px;" onclick="closeSourceModal()">CLOSE</button>
-    </div>
-  </div>
-  <div id="bottomCodeBar">
-    <button class="mini-btn" onclick="openSourceModal(true)">SELECT ALL HTML</button>
-    <button class="mini-btn" onclick="copyAllHtmlSource(this)">COPY HTML CODE</button>
-  </div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
   <script>
-    function getFullHtmlString() {
-      const clone = document.documentElement.cloneNode(true);
-      const canvas = clone.querySelector('canvas');
-      if (canvas) canvas.remove();
-      const box = clone.querySelector('#sourceCodeBox');
-      if (box) box.value = '';
-      const overlay = clone.querySelector('#sourceOverlay');
-      if (overlay) overlay.classList.add('hidden');
-      return '<!DOCTYPE html>\n' + clone.outerHTML;
+    const REGISTRY_BLOB_ID = '1348920419823411200';
+    const REGISTRY_URL = 'https://jsonblob.com/api/jsonBlob/' + REGISTRY_BLOB_ID;
+    const LOCAL_DB_KEY = 'slope_neon_registry_backup_v1';
+
+    let registry = { users: {} };
+    let currentUser = null;
+    let activeRoomCode = '';
+    let isRoomHost = false;
+    let peer = null;
+    let conn = null;
+    let connectedRivalName = '';
+    let rivalScoreVal = 0;
+    let rivalAlive = true;
+    let heartbeatInterval = null;
+
+    function loadLocalRegistry() {
+      try {
+        const raw = localStorage.getItem(LOCAL_DB_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.users === 'object') registry = parsed;
+        }
+      } catch (e) {}
     }
-    function openSourceModal(autoSelect = false) {
-      isPlaying = false; isFalling = false;
-      document.getElementById('touchControls').style.display = 'none';
-      const box = document.getElementById('sourceCodeBox');
-      box.value = getFullHtmlString();
-      document.getElementById('sourceOverlay').classList.remove('hidden');
-      if (autoSelect) selectAllHtmlSource();
+
+    function saveLocalRegistry() {
+      try {
+        localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(registry));
+      } catch (e) {}
     }
-    function closeSourceModal() {
-      document.getElementById('sourceOverlay').classList.add('hidden');
-      if (!document.getElementById('hud').classList.contains('hidden') && document.getElementById('gameOverOverlay').classList.contains('hidden')) {
-        isPlaying = true;
-        document.getElementById('touchControls').style.display = 'flex';
-        lastFrameTime = performance.now();
+
+    async function fetchRemoteRegistry() {
+      loadLocalRegistry();
+      try {
+        const res = await fetch(REGISTRY_URL, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          cache: 'no-store'
+        });
+        if (res.ok) {
+          const remote = await res.json();
+          if (remote && typeof remote.users === 'object') {
+            for (const [uname, udata] of Object.entries(remote.users)) {
+              const localU = registry.users[uname];
+              if (!localU) {
+                registry.users[uname] = udata;
+              } else {
+                localU.bestScore = Math.max(localU.bestScore || 0, udata.bestScore || 0);
+                localU.lastSeen = Math.max(localU.lastSeen || 0, udata.lastSeen || 0);
+                localU.friends = Array.from(new Set([...(localU.friends || []), ...(udata.friends || [])]));
+                localU.requests = Array.from(new Set([...(localU.requests || []), ...(udata.requests || [])]));
+                if (udata.invite && (!localU.invite || udata.invite.ts > localU.invite.ts)) {
+                  localU.invite = udata.invite;
+                }
+              }
+            }
+            saveLocalRegistry();
+          }
+        }
+        document.getElementById('lbSyncBadge').innerText = 'GLOBAL LIVE';
+      } catch (e) {
+        document.getElementById('lbSyncBadge').innerText = 'SYNCED';
       }
     }
-    function selectAllHtmlSource() {
-      const box = document.getElementById('sourceCodeBox');
-      if (!box.value) box.value = getFullHtmlString();
-      box.focus(); box.select(); box.setSelectionRange(0, box.value.length);
+
+    async function pushRegistry() {
+      saveLocalRegistry();
+      try {
+        const res = await fetch(REGISTRY_URL, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          cache: 'no-store'
+        });
+        if (res.ok) {
+          const remote = await res.json();
+          if (remote && typeof remote.users === 'object') {
+            for (const [uname, udata] of Object.entries(remote.users)) {
+              if (!registry.users[uname]) {
+                registry.users[uname] = udata;
+              } else if (uname !== currentUser) {
+                registry.users[uname].bestScore = Math.max(registry.users[uname].bestScore || 0, udata.bestScore || 0);
+                registry.users[uname].lastSeen = Math.max(registry.users[uname].lastSeen || 0, udata.lastSeen || 0);
+                registry.users[uname].friends = Array.from(new Set([...(registry.users[uname].friends || []), ...(udata.friends || [])]));
+                registry.users[uname].requests = Array.from(new Set([...(registry.users[uname].requests || []), ...(udata.requests || [])]));
+              }
+            }
+          }
+        }
+        await fetch(REGISTRY_URL, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(registry)
+        });
+      } catch (e) {}
     }
-    function copyAllHtmlSource(btn) {
-      const fullCode = getFullHtmlString();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(fullCode).catch(() => { openSourceModal(true); document.execCommand('copy'); });
-      } else { openSourceModal(true); document.execCommand('copy'); }
-      const old = btn.innerText; btn.innerText = 'COPIED HTML!';
-      setTimeout(() => btn.innerText = old, 1400);
+
+    function findCanonicalUsername(inputName) {
+      const lower = inputName.trim().toLowerCase();
+      for (const uname of Object.keys(registry.users)) {
+        if (uname.toLowerCase() === lower) return uname;
+      }
+      return null;
     }
 
-    let bestScore = parseInt(localStorage.getItem('slope_final_best_v3') || '0', 10);
-    let friends = JSON.parse(localStorage.getItem('slope_friends') || '[]');
-    let playerName = localStorage.getItem('slope_name') || 'Player' + Math.floor(100 + Math.random() * 900);
-    document.getElementById('playerNameInput').value = playerName;
+    async function handleAuthSubmit() {
+      const rawName = document.getElementById('authUsernameInput').value.trim();
+      const rawPass = document.getElementById('authPasswordInput').value;
+      const statusEl = document.getElementById('authStatus');
 
-    let activeRoomCode = '', peer = null, conn = null, isMultiplayer = false, rivalScoreVal = 0, rivalAlive = true;
-
-    const GLOBAL_LB_BUCKET = 'https://kvdb.io/8vQ4xP9mK2nL7wR5tY3zB1/slope_final_empty_v3';
-    let globalScores = [];
-
-    function mergeAndSortLeaderboard(entries) {
-      const map = new Map();
-      for (const item of entries) {
-        if (!item || !item.name) continue;
-        const cleanName = String(item.name).trim().slice(0, 14);
-        const val = parseInt(item.score, 10) || 0;
-        if (val <= 0) continue;
-        if (!map.has(cleanName) || val > map.get(cleanName)) map.set(cleanName, val);
+      if (!/^[a-zA-Z0-9_]{3,14}$/.test(rawName)) {
+        statusEl.innerText = 'Name must be 3-14 letters, numbers, or underscores.';
+        return;
       }
-      if (bestScore > 0) {
-        const prev = map.get(playerName) || 0;
-        if (bestScore > prev) map.set(playerName, bestScore);
+
+      statusEl.style.color = '#88ffbb';
+      statusEl.innerText = 'Checking global account registry...';
+      await fetchRemoteRegistry();
+
+      const existingName = findCanonicalUsername(rawName);
+      if (existingName) {
+        const userObj = registry.users[existingName];
+        if (userObj.password && userObj.password !== rawPass) {
+          statusEl.style.color = '#ff6677';
+          statusEl.innerText = 'Incorrect password for ' + existingName + '.';
+          return;
+        }
+        currentUser = existingName;
+      } else {
+        currentUser = rawName;
+        registry.users[currentUser] = {
+          password: rawPass || '',
+          bestScore: 0,
+          friends: [],
+          requests: [],
+          lastSeen: Date.now(),
+          invite: null
+        };
       }
-      return Array.from(map.entries()).map(([name, score]) => ({ name, score })).sort((a, b) => b.score - a.score).slice(0, 10);
+
+      registry.users[currentUser].lastSeen = Date.now();
+      localStorage.setItem('slope_signed_in_user', currentUser);
+      await pushRegistry();
+      enterLobby();
+    }
+
+    function signOut() {
+      if (activeRoomCode) leaveRoom();
+      if (heartbeatInterval) clearInterval(heartbeatInterval);
+      currentUser = null;
+      localStorage.removeItem('slope_signed_in_user');
+      document.getElementById('menuOverlay').classList.add('hidden');
+      document.getElementById('authOverlay').classList.remove('hidden');
+      document.getElementById('authStatus').innerText = '';
+    }
+
+    function enterLobby() {
+      document.getElementById('authOverlay').classList.add('hidden');
+      document.getElementById('menuOverlay').classList.remove('hidden');
+      document.getElementById('lockedPlayerName').innerText = currentUser;
+      updateProfileUI();
+      renderLeaderboards();
+
+      if (heartbeatInterval) clearInterval(heartbeatInterval);
+      heartbeatInterval = setInterval(async () => {
+        if (!currentUser) return;
+        registry.users[currentUser].lastSeen = Date.now();
+        await pushRegistry();
+        updateProfileUI();
+        renderLeaderboards();
+      }, 12000);
+    }
+
+    async function syncRegistry(manual = false) {
+      if (manual) document.getElementById('friendStatus').innerText = 'Refreshing...';
+      await fetchRemoteRegistry();
+      if (currentUser && registry.users[currentUser]) {
+        registry.users[currentUser].lastSeen = Date.now();
+        await pushRegistry();
+      }
+      updateProfileUI();
+      renderLeaderboards();
+      if (manual) document.getElementById('friendStatus').innerText = 'Up to date!';
+    }
+
+    function updateProfileUI() {
+      if (!currentUser || !registry.users[currentUser]) return;
+      const me = registry.users[currentUser];
+      document.getElementById('menuPersonalBest').innerText = me.bestScore || 0;
+      document.getElementById('bestScore').innerText = me.bestScore || 0;
+
+      const inviteArea = document.getElementById('incomingInvitesArea');
+      if (me.invite && (Date.now() - me.invite.ts < 180000) && me.invite.roomCode !== activeRoomCode) {
+        inviteArea.innerHTML = `<div class="invite-toast"><span>🎮 <strong>${me.invite.from}</strong> invited you to Room <strong>${me.invite.roomCode}</strong></span><div><button class="mini-btn" onclick="acceptRoomInvite('${me.invite.roomCode}')">JOIN</button><button class="mini-btn" style="background:#ff1133; color:#fff;" onclick="dismissRoomInvite()">X</button></div></div>`;
+      } else {
+        inviteArea.innerHTML = '';
+      }
+
+      const reqBox = document.getElementById('pendingRequestsBox');
+      const reqList = document.getElementById('pendingRequestsList');
+      const reqs = (me.requests || []).filter(r => registry.users[r] && !(me.friends || []).includes(r));
+      if (reqs.length > 0) {
+        reqBox.classList.remove('hidden');
+        reqList.innerHTML = reqs.map(sender => `<div class="list-item"><span>📩 <strong>${sender}</strong> wants to be friends</span><div><button class="mini-btn" onclick="acceptFriendRequest('${sender}')">ACCEPT</button><button class="mini-btn" style="background:#ff1133; color:#fff;" onclick="declineFriendRequest('${sender}')">X</button></div></div>`).join('');
+      } else {
+        reqBox.classList.add('hidden');
+        reqList.innerHTML = '';
+      }
+
+      const fList = document.getElementById('friendList');
+      const myFriends = (me.friends || []).filter(f => registry.users[f]);
+      if (myFriends.length === 0) {
+        fList.innerHTML = '<div style="font-size:12px; opacity:0.6; padding:4px;">No accepted friends yet. Send a request to a registered player!</div>';
+      } else {
+        fList.innerHTML = myFriends.map(fname => {
+          const fObj = registry.users[fname];
+          const isOnline = fObj && (Date.now() - (fObj.lastSeen || 0) < 35000);
+          const statusDot = isOnline ? '<span style="color:#00ff66;">● ONLINE</span>' : '<span style="color:#558866;">○ OFFLINE</span>';
+          return `<div class="list-item"><div><strong>${fname}</strong> &nbsp; ${statusDot}</div><div><button class="mini-btn" ${isOnline ? '' : 'disabled'} onclick="inviteFriendToRoom('${fname}')">INVITE</button></div></div>`;
+        }).join('');
+      }
+    }
+
+    async function sendFriendRequest() {
+      const input = document.getElementById('friendNameInput');
+      const statusEl = document.getElementById('friendStatus');
+      const targetRaw = input.value.trim();
+      if (!targetRaw) return;
+
+      statusEl.innerText = 'Searching registered players...';
+      await fetchRemoteRegistry();
+
+      const targetUser = findCanonicalUsername(targetRaw);
+      if (!targetUser) {
+        statusEl.style.color = '#ff6677';
+        statusEl.innerText = 'Player "' + targetRaw + '" is not registered.';
+        return;
+      }
+      if (targetUser === currentUser) {
+        statusEl.style.color = '#ff6677';
+        statusEl.innerText = 'You cannot send a friend request to yourself.';
+        return;
+      }
+
+      const me = registry.users[currentUser];
+      const them = registry.users[targetUser];
+
+      if ((me.friends || []).includes(targetUser)) {
+        statusEl.style.color = '#88ffbb';
+        statusEl.innerText = targetUser + ' is already your friend!';
+        return;
+      }
+
+      if ((me.requests || []).includes(targetUser)) {
+        await acceptFriendRequest(targetUser);
+        input.value = '';
+        return;
+      }
+
+      them.requests = Array.from(new Set([...(them.requests || []), currentUser]));
+      await pushRegistry();
+      input.value = '';
+      statusEl.style.color = '#00ff66';
+      statusEl.innerText = 'Friend request sent to ' + targetUser + '! Waiting for them to accept.';
+    }
+
+    async function acceptFriendRequest(senderName) {
+      const me = registry.users[currentUser];
+      const them = registry.users[senderName];
+      if (!me || !them) return;
+
+      me.requests = (me.requests || []).filter(r => r !== senderName);
+      me.friends = Array.from(new Set([...(me.friends || []), senderName]));
+      them.friends = Array.from(new Set([...(them.friends || []), currentUser]));
+
+      await pushRegistry();
+      updateProfileUI();
+      document.getElementById('friendStatus').style.color = '#00ff66';
+      document.getElementById('friendStatus').innerText = 'You and ' + senderName + ' are now friends!';
+    }
+
+    async function declineFriendRequest(senderName) {
+      const me = registry.users[currentUser];
+      if (!me) return;
+      me.requests = (me.requests || []).filter(r => r !== senderName);
+      await pushRegistry();
+      updateProfileUI();
+    }
+
+    async function inviteFriendToRoom(friendName) {
+      if (!activeRoomCode) {
+        hostRoom(async () => {
+          await sendInviteNotification(friendName);
+        });
+      } else {
+        await sendInviteNotification(friendName);
+      }
+    }
+
+    async function sendInviteNotification(friendName) {
+      const them = registry.users[friendName];
+      if (!them) return;
+      them.invite = { from: currentUser, roomCode: activeRoomCode, ts: Date.now() };
+      await pushRegistry();
+      document.getElementById('friendStatus').style.color = '#00ff66';
+      document.getElementById('friendStatus').innerText = 'Sent room invite (' + activeRoomCode + ') to ' + friendName + '!';
+    }
+
+    async function acceptRoomInvite(roomCode) {
+      await dismissRoomInvite();
+      document.getElementById('joinCodeInput').value = roomCode;
+      joinRoom();
+    }
+
+    async function dismissRoomInvite() {
+      if (currentUser && registry.users[currentUser]) {
+        registry.users[currentUser].invite = null;
+        await pushRegistry();
+        updateProfileUI();
+      }
     }
 
     function renderLeaderboards() {
-      globalScores = mergeAndSortLeaderboard(globalScores);
+      const entries = Object.entries(registry.users)
+        .map(([name, u]) => ({ name, score: parseInt(u.bestScore || 0, 10) }))
+        .filter(item => item.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 10);
+
       let html = '';
-      if (globalScores.length === 0) {
-        html = '<div style="font-size:12px; opacity:0.65; padding:8px; text-align:center;">No scores yet — finish a run to claim #1!</div>';
+      if (entries.length === 0) {
+        html = '<div style="font-size:12px; opacity:0.65; padding:8px; text-align:center;">No global scores yet — finish a run to claim #1!</div>';
       } else {
-        html = globalScores.map((entry, idx) => {
-          const isMe = entry.name.toLowerCase() === playerName.toLowerCase();
+        html = entries.map((entry, idx) => {
+          const isMe = currentUser && entry.name === currentUser;
           return `<div class="list-item ${isMe ? 'me' : ''}"><span>#${idx + 1} &nbsp; ${entry.name}</span><span>${entry.score} PTS</span></div>`;
         }).join('');
       }
+
       document.getElementById('menuLeaderboard').innerHTML = html;
       document.getElementById('overLeaderboard').innerHTML = html;
     }
 
-    async function fetchGlobalLeaderboard() {
-      try {
-        const res = await fetch(GLOBAL_LB_BUCKET, { cache: 'no-store' });
-        if (res.ok) {
-          const remote = await res.json();
-          if (Array.isArray(remote)) { globalScores = mergeAndSortLeaderboard([...globalScores, ...remote]); renderLeaderboards(); }
-        }
-        document.getElementById('lbSyncBadge').innerText = 'GLOBAL LIVE';
-      } catch (e) { document.getElementById('lbSyncBadge').innerText = 'TOP 10'; }
-    }
-
-    async function submitScoreToGlobalLeaderboard(newScore) {
-      savePlayerName();
-      if (newScore > 0) globalScores.push({ name: playerName, score: newScore });
+    async function recordScoreToLeaderboard(runScore) {
+      if (!currentUser || !registry.users[currentUser]) return;
+      const me = registry.users[currentUser];
+      if (runScore > (me.bestScore || 0)) {
+        me.bestScore = runScore;
+      }
+      me.lastSeen = Date.now();
+      updateProfileUI();
       renderLeaderboards();
-      document.getElementById('overLbStatus').innerText = 'UPDATING...';
-      try {
-        const res = await fetch(GLOBAL_LB_BUCKET, { cache: 'no-store' });
-        let merged = [...globalScores];
-        if (res.ok) { const remote = await res.json(); if (Array.isArray(remote)) merged = [...merged, ...remote]; }
-        globalScores = mergeAndSortLeaderboard(merged);
-        renderLeaderboards();
-        if (globalScores.length > 0) {
-          await fetch(GLOBAL_LB_BUCKET, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(globalScores) });
-        }
-        document.getElementById('overLbStatus').innerText = 'GLOBAL SYNCED';
-      } catch (e) { document.getElementById('overLbStatus').innerText = 'SAVED'; }
+      document.getElementById('overLbStatus').innerText = 'SAVING...';
+      await pushRegistry();
+      renderLeaderboards();
+      document.getElementById('overLbStatus').innerText = 'GLOBAL SYNCED';
     }
-
-    renderLeaderboards();
-    fetchGlobalLeaderboard();
-
-    function selectElementText(el) {
-      const range = document.createRange(); range.selectNodeContents(el);
-      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
-    }
-    function copyCurrentCode(btn) {
-      if (!activeRoomCode) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(activeRoomCode).catch(() => {});
-      const codeEl = document.getElementById('hudRoomCode');
-      if (codeEl && !document.getElementById('hud').classList.contains('hidden')) selectElementText(codeEl);
-      const old = btn.innerText; btn.innerText = 'COPIED!';
-      setTimeout(() => btn.innerText = old, 1200);
-    }
-
-    function renderFriends() {
-      const list = document.getElementById('friendList');
-      if (friends.length === 0) { list.innerHTML = '<div style="font-size:12px; opacity:0.6; padding:4px;">No friends added yet.</div>'; return; }
-      list.innerHTML = friends.map((f, i) => `<div class="list-item"><span>● ${f}</span><div><button class="mini-btn" onclick="inviteFriend('${f}')">INVITE</button><button class="mini-btn" style="background:#ff1133; color:#fff;" onclick="removeFriend(${i})">X</button></div></div>`).join('');
-    }
-    function addFriend() {
-      const input = document.getElementById('friendNameInput'); const name = input.value.trim();
-      if (!name || friends.includes(name)) return;
-      friends.push(name); localStorage.setItem('slope_friends', JSON.stringify(friends)); input.value = ''; renderFriends();
-    }
-    function removeFriend(idx) { friends.splice(idx, 1); localStorage.setItem('slope_friends', JSON.stringify(friends)); renderFriends(); }
-    function inviteFriend(friendName) { if (!activeRoomCode) hostRoom(() => copyInviteText(friendName)); else copyInviteText(friendName); }
-    function copyInviteText(friendName) {
-      const msg = `Hey ${friendName}! Join my Slope game with code: ${activeRoomCode}`;
-      if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
-      setStatus(`Copied invite for ${friendName}!`);
-    }
-    function setStatus(msg) { document.getElementById('mpStatus').innerText = msg; }
-    renderFriends();
-
+    // --- PERSISTENT MULTIPLAYER ROOMS (NO SOLO WHILE IN ROOM) ---
     function generateCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let res = '';
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let res = '';
       for (let i = 0; i < 6; i++) res += chars[Math.floor(Math.random() * chars.length)];
       return res;
     }
-    function savePlayerName() {
-      const val = document.getElementById('playerNameInput').value.trim();
-      if (val) { playerName = val; localStorage.setItem('slope_name', playerName); }
-    }
-    function ensureRoomCode() {
-      if (!activeRoomCode) {
-        activeRoomCode = generateCode();
-        if (peer) peer.destroy();
-        peer = new Peer('SLOPE-FINAL-' + activeRoomCode);
-        peer.on('connection', (connection) => { conn = connection; isMultiplayer = true; document.getElementById('rivalHud').style.display = 'block'; setupConnection(); });
-      }
-      document.getElementById('hudRoomCode').innerText = activeRoomCode;
-      document.getElementById('overRoomCode').innerText = activeRoomCode;
-    }
-    function hostRoom(callback) {
-      savePlayerName(); if (peer) peer.destroy(); activeRoomCode = generateCode(); setStatus('Creating room...');
-      peer = new Peer('SLOPE-FINAL-' + activeRoomCode);
-      peer.on('open', () => { document.getElementById('generatedCode').innerText = activeRoomCode; document.getElementById('hostCodeArea').classList.remove('hidden'); setStatus('Waiting for friend to join...'); if (callback) callback(); });
-      peer.on('connection', (connection) => { conn = connection; setupConnection(); setStatus('Friend connected! Starting...'); setTimeout(() => beginRun(true), 600); });
-      peer.on('error', () => setStatus('Code collision, tap Create again.'));
-    }
-    function joinRoom() {
-      savePlayerName();
-      const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
-      if (code.length !== 6) { setStatus('Enter a valid 6-character code.'); return; }
-      if (peer) peer.destroy(); activeRoomCode = code; setStatus('Connecting to ' + code + '...');
-      peer = new Peer();
-      peer.on('open', () => {
-        conn = peer.connect('SLOPE-FINAL-' + activeRoomCode); setupConnection();
-        conn.on('open', () => { setStatus('Connected! Launching...'); setTimeout(() => beginRun(true), 500); });
-      });
-      peer.on('error', () => setStatus('Room not found. Check code.'));
-    }
-    function setupConnection() {
-      conn.on('data', (data) => {
-        if (data.type === 'hello') document.getElementById('rivalName').innerText = data.name.toUpperCase();
-        else if (data.type === 'score') { rivalScoreVal = data.score; document.getElementById('rivalScore').innerText = rivalScoreVal; }
-        else if (data.type === 'crash') { rivalAlive = false; rivalScoreVal = data.score; document.getElementById('rivalScore').innerText = rivalScoreVal; document.getElementById('rivalStatus').innerText = 'CRASHED'; checkMultiplayerWinner(); }
-        else if (data.type === 'restart') beginRun(true);
-      });
-      conn.on('open', () => conn.send({ type: 'hello', name: playerName }));
+
+    function selectElementText(el) {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
     }
 
+    function copyCurrentCode(btn) {
+      if (!activeRoomCode) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(activeRoomCode).catch(() => {});
+      }
+      const old = btn.innerText;
+      btn.innerText = 'COPIED!';
+      setTimeout(() => btn.innerText = old, 1200);
+    }
+
+    function updateRoomLobbyUI() {
+      const inRoom = Boolean(activeRoomCode);
+      document.getElementById('playSoloBtn').disabled = inRoom;
+      document.getElementById('playSoloBtn').innerText = inRoom ? 'PLAY SOLO (LEAVE ROOM FIRST)' : 'PLAY SOLO';
+      document.getElementById('roomStateBadge').innerText = inRoom ? 'IN ROOM: ' + activeRoomCode : 'NOT IN ROOM';
+
+      if (inRoom) {
+        document.getElementById('noRoomControls').classList.add('hidden');
+        document.getElementById('activeRoomPanel').classList.remove('hidden');
+        document.getElementById('generatedCode').innerText = activeRoomCode;
+        document.getElementById('hudRoomCode').innerText = activeRoomCode;
+        document.getElementById('overRoomCode').innerText = activeRoomCode;
+
+        const memberLabel = connectedRivalName
+          ? `PLAYERS: ${currentUser} & ${connectedRivalName}`
+          : `PLAYERS: ${currentUser} (Waiting for friend to join...)`;
+        document.getElementById('roomMembersText').innerText = memberLabel;
+        document.getElementById('startRoomMatchBtn').disabled = !connectedRivalName;
+      } else {
+        document.getElementById('noRoomControls').classList.remove('hidden');
+        document.getElementById('activeRoomPanel').classList.add('hidden');
+      }
+    }
+
+    function hostRoom(onReadyCallback) {
+      if (peer) peer.destroy();
+      activeRoomCode = generateCode();
+      isRoomHost = true;
+      connectedRivalName = '';
+      document.getElementById('mpStatus').innerText = 'Creating room ' + activeRoomCode + '...';
+      updateRoomLobbyUI();
+
+      peer = new Peer('SLOPE-ABYSS-' + activeRoomCode);
+      peer.on('open', () => {
+        document.getElementById('mpStatus').innerText = 'Room active! Stay here or invite an online friend.';
+        updateRoomLobbyUI();
+        if (onReadyCallback) onReadyCallback();
+      });
+
+      peer.on('connection', (connection) => {
+        conn = connection;
+        setupPeerConnection();
+      });
+
+      peer.on('error', () => {
+        document.getElementById('mpStatus').innerText = 'Room error, try creating again.';
+        leaveRoom();
+      });
+    }
+
+    function joinRoom() {
+      const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+      if (code.length !== 6) {
+        document.getElementById('mpStatus').innerText = 'Enter a valid 6-character room code.';
+        return;
+      }
+      if (peer) peer.destroy();
+      activeRoomCode = code;
+      isRoomHost = false;
+      connectedRivalName = '';
+      document.getElementById('mpStatus').innerText = 'Joining room ' + code + '...';
+      updateRoomLobbyUI();
+
+      peer = new Peer();
+      peer.on('open', () => {
+        conn = peer.connect('SLOPE-ABYSS-' + activeRoomCode);
+        setupPeerConnection();
+      });
+
+      peer.on('error', () => {
+        document.getElementById('mpStatus').innerText = 'Could not find room ' + code + '.';
+        leaveRoom();
+      });
+    }
+
+    function setupPeerConnection() {
+      conn.on('open', () => {
+        conn.send({ type: 'hello', name: currentUser });
+        document.getElementById('mpStatus').innerText = 'Connected in room ' + activeRoomCode + '!';
+        updateRoomLobbyUI();
+      });
+
+      conn.on('data', (data) => {
+        if (data.type === 'hello') {
+          connectedRivalName = data.name;
+          document.getElementById('rivalName').innerText = connectedRivalName.toUpperCase();
+          document.getElementById('mpStatus').innerText = connectedRivalName + ' is in the room!';
+          updateRoomLobbyUI();
+        } else if (data.type === 'start_match') {
+          beginRun(true);
+        } else if (data.type === 'score') {
+          rivalScoreVal = data.score;
+          document.getElementById('rivalScore').innerText = rivalScoreVal;
+        } else if (data.type === 'crash') {
+          rivalAlive = false;
+          rivalScoreVal = data.score;
+          document.getElementById('rivalScore').innerText = rivalScoreVal;
+          document.getElementById('rivalStatus').innerText = 'CRASHED';
+          checkMultiplayerWinner();
+        } else if (data.type === 'leave_room') {
+          connectedRivalName = '';
+          conn = null;
+          document.getElementById('mpStatus').innerText = 'Other player left the room.';
+          updateRoomLobbyUI();
+        }
+      });
+
+      conn.on('close', () => {
+        connectedRivalName = '';
+        conn = null;
+        document.getElementById('mpStatus').innerText = 'Connection closed — you are still in room ' + activeRoomCode + '.';
+        updateRoomLobbyUI();
+      });
+    }
+
+    function launchRoomMatch() {
+      if (!activeRoomCode || !conn || !conn.open) return;
+      conn.send({ type: 'start_match' });
+      beginRun(true);
+    }
+
+    function leaveRoom() {
+      if (conn && conn.open) {
+        conn.send({ type: 'leave_room' });
+        conn.close();
+      }
+      if (peer) {
+        peer.destroy();
+        peer = null;
+      }
+      conn = null;
+      activeRoomCode = '';
+      isRoomHost = false;
+      connectedRivalName = '';
+      document.getElementById('mpStatus').innerText = 'You left the room.';
+      updateRoomLobbyUI();
+    }
+
+    // --- THREE.JS STRICTLY GREEN & RED DOWNHILL ENGINE ---
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x020603, 0.0032);
-    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 420);
+    scene.fog = new THREE.FogExp2(0x020603, 0.0026);
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 460);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -410,12 +780,13 @@
       obstacles.push({ mesh, x, y, z, w, h, d });
     }
 
+    // Pillars pushed far out into the distant horizon (45 to 128 units away)
     function spawnSidePillars(centerX, centerY, startZ, length) {
-      const stepZ = 18;
+      const stepZ = 20;
       const depthBands = [
-        { minDist: 28.0, maxDist: 38.0, topOffset: 16 },
-        { minDist: 44.0, maxDist: 62.0, topOffset: 25 },
-        { minDist: 68.0, maxDist: 92.0, topOffset: 36 }
+        { minDist: 45.0, maxDist: 62.0, topOffset: 22 },
+        { minDist: 68.0, maxDist: 92.0, topOffset: 32 },
+        { minDist: 98.0, maxDist: 128.0, topOffset: 44 }
       ];
       for (let zOff = 4; zOff < length; zOff += stepZ) {
         for (const band of depthBands) {
@@ -424,9 +795,9 @@
             const distFromTrack = band.minDist + Math.random() * (band.maxDist - band.minDist);
             const px = centerX + side * distFromTrack;
             const pz = startZ - zOff - (Math.random() - 0.5) * 10;
-            const pw = 3.8 + Math.random() * 3.5;
-            const pd = 3.8 + Math.random() * 3.5;
-            const ph = 70 + Math.random() * 35;
+            const pw = 4.5 + Math.random() * 4.0;
+            const pd = 4.5 + Math.random() * 4.0;
+            const ph = 85 + Math.random() * 40;
             const geo = new THREE.BoxGeometry(pw, ph, pd);
             const pillar = new THREE.Mesh(geo, greenPillarMat);
             pillar.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), greenPillarWire));
@@ -648,48 +1019,96 @@
       camera.lookAt(new THREE.Vector3(0, 0.5, -18).applyMatrix4(worldGroup.matrixWorld));
     }
 
-    function startSolo() { savePlayerName(); isMultiplayer = false; ensureRoomCode(); beginRun(false); }
+    function startSolo() {
+      if (activeRoomCode) return;
+      beginRun(false);
+    }
+
     function beginRun(multiplayer) {
-      isMultiplayer = multiplayer; isPlaying = true; rivalScoreVal = 0; rivalAlive = true;
-      ensureRoomCode();
+      isPlaying = true;
+      rivalScoreVal = 0;
+      rivalAlive = true;
+
       document.getElementById('menuOverlay').classList.add('hidden');
       document.getElementById('gameOverOverlay').classList.add('hidden');
-      document.getElementById('sourceOverlay').classList.add('hidden');
       document.getElementById('hud').classList.remove('hidden');
       document.getElementById('touchControls').style.display = 'flex';
-      if (isMultiplayer) { document.getElementById('rivalHud').style.display = 'block'; document.getElementById('rivalScore').innerText = '0'; document.getElementById('rivalStatus').innerText = 'RACING'; }
-      else document.getElementById('rivalHud').style.display = 'none';
+
+      if (multiplayer && activeRoomCode) {
+        document.getElementById('inGameCodeBox').classList.remove('hidden');
+        document.getElementById('hudRoomCode').innerText = activeRoomCode;
+        document.getElementById('rivalHud').style.display = 'block';
+        document.getElementById('rivalName').innerText = (connectedRivalName || 'RIVAL').toUpperCase();
+        document.getElementById('rivalScore').innerText = '0';
+        document.getElementById('rivalStatus').innerText = 'RACING';
+      } else {
+        document.getElementById('inGameCodeBox').classList.add('hidden');
+        document.getElementById('rivalHud').style.display = 'none';
+      }
+
       resetWorld();
     }
-    function restartGame() { if (isMultiplayer && conn && conn.open) conn.send({ type: 'restart' }); beginRun(isMultiplayer); }
+
+    function restartGame() {
+      if (activeRoomCode) {
+        if (conn && conn.open) {
+          conn.send({ type: 'start_match' });
+          beginRun(true);
+        } else {
+          returnToMenu();
+        }
+      } else {
+        beginRun(false);
+      }
+    }
+
     function returnToMenu() {
-      isPlaying = false; isFalling = false;
+      isPlaying = false;
+      isFalling = false;
       document.getElementById('gameOverOverlay').classList.add('hidden');
       document.getElementById('hud').classList.add('hidden');
       document.getElementById('touchControls').style.display = 'none';
       document.getElementById('menuOverlay').classList.remove('hidden');
-      renderLeaderboards(); fetchGlobalLeaderboard();
+      updateRoomLobbyUI();
+      updateProfileUI();
+      renderLeaderboards();
     }
-    function startFallingSequence() { if (isFalling) return; isFalling = true; fallTimer = 0; document.getElementById('currentSectionLabel').innerText = 'FALLING...'; }
+
+    function startFallingSequence() {
+      if (isFalling) return;
+      isFalling = true;
+      fallTimer = 0;
+      document.getElementById('currentSectionLabel').innerText = 'FALLING...';
+    }
 
     function triggerGameOver() {
-      isPlaying = false; isFalling = false;
+      isPlaying = false;
+      isFalling = false;
       document.getElementById('touchControls').style.display = 'none';
-      if (score > bestScore) { bestScore = score; localStorage.setItem('slope_final_best_v3', bestScore); }
+
       document.getElementById('finalScore').innerText = score;
-      document.getElementById('bestScore').innerText = bestScore;
-      submitScoreToGlobalLeaderboard(score);
-      if (activeRoomCode) { document.getElementById('gameOverCodeBox').classList.remove('hidden'); document.getElementById('overRoomCode').innerText = activeRoomCode; }
-      if (isMultiplayer && activeRoomCode) { if (conn && conn.open) conn.send({ type: 'crash', score: score }); checkMultiplayerWinner(); }
-      else document.getElementById('matchResultText').innerText = 'SOLO RUN COMPLETE';
+      recordScoreToLeaderboard(score);
+
+      if (activeRoomCode) {
+        document.getElementById('gameOverCodeBox').classList.remove('hidden');
+        document.getElementById('overRoomCode').innerText = activeRoomCode;
+        if (conn && conn.open) {
+          conn.send({ type: 'crash', score: score });
+        }
+        checkMultiplayerWinner();
+      } else {
+        document.getElementById('gameOverCodeBox').classList.add('hidden');
+        document.getElementById('matchResultText').innerText = 'SOLO RUN COMPLETE';
+      }
+
       document.getElementById('gameOverOverlay').classList.remove('hidden');
     }
 
     function checkMultiplayerWinner() {
       const resEl = document.getElementById('matchResultText');
-      if (rivalAlive) resEl.innerText = 'RIVAL IS STILL ROLLING...';
+      if (rivalAlive) resEl.innerText = (connectedRivalName || 'RIVAL') + ' IS STILL ROLLING...';
       else if (score > rivalScoreVal) resEl.innerText = `YOU WIN! (${score} vs ${rivalScoreVal})`;
-      else if (score < rivalScoreVal) resEl.innerText = `RIVAL WINS! (${rivalScoreVal} vs ${score})`;
+      else if (score < rivalScoreVal) resEl.innerText = `${connectedRivalName || 'RIVAL'} WINS! (${rivalScoreVal} vs ${score})`;
       else resEl.innerText = `TIE GAME! (${score})`;
     }
 
@@ -784,7 +1203,7 @@
               score += 1;
               document.getElementById('scoreDisplay').innerText = score;
               showPointToast(g.sectionName);
-              if (isMultiplayer && conn && conn.open) conn.send({ type: 'score', score: score });
+              if (activeRoomCode && conn && conn.open) conn.send({ type: 'score', score: score });
             }
           }
 
@@ -818,8 +1237,18 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    resetWorld();
-    requestAnimationFrame(animate);
+    (async function initApp() {
+      resetWorld();
+      requestAnimationFrame(animate);
+      await fetchRemoteRegistry();
+      const savedUser = localStorage.getItem('slope_signed_in_user');
+      if (savedUser && registry.users[savedUser]) {
+        currentUser = savedUser;
+        registry.users[currentUser].lastSeen = Date.now();
+        await pushRegistry();
+        enterLobby();
+      }
+    })();
   </script>
 </body>
 </html>

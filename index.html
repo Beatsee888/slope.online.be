@@ -105,7 +105,7 @@
         </div>
       </div>
 
-      <!-- MULTIPLAYER ROOM CODE & BOTH-READY LOBBY -->
+      <!-- MULTIPLAYER ROOM CODE & BOTH-ON-MENU READY LOBBY -->
       <div class="section" style="margin-top:6px;">
         <div class="section-title">
           <span>MULTIPLAYER ROOM CODE</span>
@@ -189,7 +189,7 @@
 
       <div id="mpGameOverActions" class="hidden" style="margin-top:10px;">
         <button class="btn" id="spectateRivalBtn" onclick="enterSpectateMode()">SPECTATE OTHER PLAYER</button>
-        <button class="btn hidden" id="mpReadyNextBtn" onclick="returnToRoomReadyLobby()">READY FOR NEXT MATCH</button>
+        <button class="btn hidden" id="mpReadyNextBtn" onclick="returnToRoomReadyLobby()">RETURN TO MAIN MENU</button>
         <button class="btn danger" onclick="leaveRoomFromMatch()">LEAVE ROOM</button>
       </div>
     </div>
@@ -213,6 +213,8 @@
     let peer = null;
     let conn = null;
     let connectedRivalName = '';
+    let myOnMainMenu = true;
+    let rivalOnMainMenu = true;
     let myReady = false;
     let rivalReady = false;
     let rivalScoreVal = 0;
@@ -316,7 +318,7 @@
 
     updateNameUI();
     renderDeviceLeaderboard();
-    // --- BOTH-PLAYER READY SYSTEM & PERSISTENT ROOMS ---
+    // --- BOTH-ON-MENU READY SYSTEM & PERSISTENT ROOMS ---
     function generateCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let res = '';
@@ -366,11 +368,19 @@
 
         if (connectedRivalName) {
           rNameEl.innerText = connectedRivalName;
-          rBadgeEl.innerText = rivalReady ? 'READY ✓' : 'NOT READY';
-          rBadgeEl.style.color = rivalReady ? '#00ff66' : '#ffcc00';
-          readyBtn.disabled = false;
-          readyBtn.innerText = myReady ? 'UNREADY (WAITING FOR ' + connectedRivalName.toUpperCase() + ')' : 'READY UP';
-          readyBtn.className = myReady ? 'btn secondary' : 'btn';
+          if (!rivalOnMainMenu) {
+            rBadgeEl.innerText = 'IN MATCH / SUMMARY';
+            rBadgeEl.style.color = '#ff8899';
+            readyBtn.disabled = true;
+            readyBtn.innerText = 'WAITING FOR ' + connectedRivalName.toUpperCase() + ' ON MENU';
+            readyBtn.className = 'btn';
+          } else {
+            rBadgeEl.innerText = rivalReady ? 'READY ✓' : 'NOT READY';
+            rBadgeEl.style.color = rivalReady ? '#00ff66' : '#ffcc00';
+            readyBtn.disabled = !myOnMainMenu;
+            readyBtn.innerText = myReady ? 'UNREADY (WAITING FOR ' + connectedRivalName.toUpperCase() + ')' : 'READY UP';
+            readyBtn.className = myReady ? 'btn secondary' : 'btn';
+          }
         } else {
           rNameEl.innerText = 'WAITING FOR PLAYER...';
           rBadgeEl.innerText = '---';
@@ -385,8 +395,15 @@
       }
     }
 
+    function broadcastMenuState() {
+      if (conn && conn.open) {
+        conn.send({ type: 'menu_state', onMenu: myOnMainMenu, ready: myReady });
+      }
+    }
+
     function toggleReadyState() {
       if (!activeRoomCode || !conn || !conn.open) return;
+      if (!myOnMainMenu || !rivalOnMainMenu) return;
       myReady = !myReady;
       conn.send({ type: 'ready_state', ready: myReady });
       updateRoomLobbyUI();
@@ -394,11 +411,11 @@
     }
 
     function checkBothReadyToStart() {
-      if (myReady && rivalReady && connectedRivalName && conn && conn.open) {
+      if (myOnMainMenu && rivalOnMainMenu && myReady && rivalReady && connectedRivalName && conn && conn.open) {
         document.getElementById('mpStatus').innerText = 'BOTH READY! STARTING RACE...';
         if (isRoomHost) {
           setTimeout(() => {
-            if (myReady && rivalReady && conn && conn.open) {
+            if (myOnMainMenu && rivalOnMainMenu && myReady && rivalReady && conn && conn.open) {
               const sharedSeed = Math.floor(Math.random() * 2147483646) + 1;
               conn.send({ type: 'start_match', seed: sharedSeed });
               beginRun(true, sharedSeed);
@@ -414,6 +431,8 @@
       activeRoomCode = generateCode();
       isRoomHost = true;
       connectedRivalName = '';
+      myOnMainMenu = true;
+      rivalOnMainMenu = false;
       myReady = false;
       rivalReady = false;
       document.getElementById('mpStatus').innerText = 'Creating room ' + activeRoomCode + '...';
@@ -447,6 +466,8 @@
       activeRoomCode = code;
       isRoomHost = false;
       connectedRivalName = '';
+      myOnMainMenu = true;
+      rivalOnMainMenu = false;
       myReady = false;
       rivalReady = false;
       document.getElementById('mpStatus').innerText = 'Joining room ' + code + '...';
@@ -466,8 +487,9 @@
 
     function setupPeerConnection() {
       conn.on('open', () => {
-        conn.send({ type: 'hello', name: playerName, ready: myReady });
-        document.getElementById('mpStatus').innerText = 'Connected in room ' + activeRoomCode + '! Both players click READY UP.';
+        myOnMainMenu = !document.getElementById('menuOverlay').classList.contains('hidden');
+        conn.send({ type: 'hello', name: playerName, ready: myReady, onMenu: myOnMainMenu });
+        document.getElementById('mpStatus').innerText = 'Connected in room ' + activeRoomCode + '! Both players must be on Main Menu to ready up.';
         updateRoomLobbyUI();
       });
 
@@ -475,11 +497,23 @@
         if (data.type === 'hello') {
           connectedRivalName = data.name;
           rivalReady = Boolean(data.ready);
+          rivalOnMainMenu = data.onMenu !== undefined ? Boolean(data.onMenu) : true;
           document.getElementById('rivalName').innerText = connectedRivalName.toUpperCase();
-          document.getElementById('mpStatus').innerText = connectedRivalName + ' joined! Both players ready up to start.';
+          document.getElementById('mpStatus').innerText = connectedRivalName + ' joined!';
+          updateRoomLobbyUI();
+        } else if (data.type === 'menu_state') {
+          rivalOnMainMenu = Boolean(data.onMenu);
+          rivalReady = Boolean(data.ready);
+          if (!rivalOnMainMenu) {
+            myReady = false;
+          }
           updateRoomLobbyUI();
         } else if (data.type === 'ready_state') {
-          rivalReady = Boolean(data.ready);
+          if (rivalOnMainMenu && myOnMainMenu) {
+            rivalReady = Boolean(data.ready);
+          } else {
+            rivalReady = false;
+          }
           updateRoomLobbyUI();
           checkBothReadyToStart();
         } else if (data.type === 'start_match') {
@@ -516,6 +550,7 @@
         } else if (data.type === 'leave_room') {
           connectedRivalName = '';
           rivalReady = false;
+          rivalOnMainMenu = false;
           rivalAlive = false;
           conn = null;
           document.getElementById('mpStatus').innerText = 'Other player left the room.';
@@ -531,6 +566,7 @@
       conn.on('close', () => {
         connectedRivalName = '';
         rivalReady = false;
+        rivalOnMainMenu = false;
         rivalAlive = false;
         conn = null;
         document.getElementById('mpStatus').innerText = 'Other player disconnected — you are still in room ' + activeRoomCode + '.';
@@ -558,6 +594,7 @@
       connectedRivalName = '';
       myReady = false;
       rivalReady = false;
+      rivalOnMainMenu = false;
       isSpectating = false;
       document.getElementById('mpStatus').innerText = 'You left the room.';
       updateRoomLobbyUI();
@@ -567,6 +604,7 @@
       isPlaying = false;
       isFalling = false;
       isSpectating = false;
+      myOnMainMenu = true;
       document.getElementById('spectateBanner').classList.add('hidden');
       document.getElementById('gameOverOverlay').classList.add('hidden');
       document.getElementById('hud').classList.add('hidden');
@@ -613,7 +651,7 @@
     let rivalRemotePos = { x: 0, y: ballRadius, z: 0, vx: 0, vy: 0, spd: 0.96, ts: 0, sec: 'ENTRY TUNNEL' };
     let lastPosSendTime = 0;
 
-    let floorTiles = [], decorMeshes = [], obstacles = [], sectionGates = [];
+    let floorTiles = [], solidWalls = [], decorMeshes = [], obstacles = [], sectionGates = [];
     let isPlaying = false, isFalling = false, fallTimer = 0;
     let score = 0, speed = 0.96, ballVel = { x: 0, y: 0 }, moveLeft = false, moveRight = false;
     let cursorZ = 0, cursorX = 0, cursorY = 0, lastSectionType = '', lastFrameTime = performance.now();
@@ -634,6 +672,23 @@
       mesh.position.set(x, y - thickness / 2, startZ - length / 2);
       worldGroup.add(mesh);
       floorTiles.push({ mesh, x, y, startZ, endZ: startZ - length, w: width, isRamp: false, sectionName });
+    }
+
+    function addSolidWall(centerX, bottomY, startZ, length, thickness, height) {
+      const geo = new THREE.BoxGeometry(thickness, height, length);
+      const mesh = new THREE.Mesh(geo, greenWallMat);
+      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), greenBrightWire));
+      mesh.position.set(centerX, bottomY + height / 2, startZ - length / 2);
+      worldGroup.add(mesh);
+      solidWalls.push({
+        mesh,
+        minX: centerX - thickness / 2,
+        maxX: centerX + thickness / 2,
+        minY: bottomY,
+        maxY: bottomY + height,
+        startZ: startZ,
+        endZ: startZ - length
+      });
     }
 
     function addLaunchRamp(x, y, startZ, length, width, rampHeight, sectionName, launchVelY = 0.25) {
@@ -734,7 +789,6 @@
 
     function appendTunnelSegment(tunnelLen, tunnelW, sectionName, extraInteriorObstacles = true, allowRoofRamps = true) {
       const tunnelH = 5.4;
-      const centerZ = cursorZ - tunnelLen / 2;
 
       addFloor(cursorX, cursorY, cursorZ, tunnelLen, tunnelW, sectionName);
       spawnSidePillars(cursorX, cursorY, cursorZ, tunnelLen);
@@ -750,18 +804,11 @@
         addLaunchRamp(rightRampX, cursorY, sideRampStartZ, sideRampLen, sideRampW, tunnelH + 1.15, sectionName + ' ROOF', 0.21);
       }
 
-      const wallThickness = 0.55;
-      const wallGeo = new THREE.BoxGeometry(wallThickness, tunnelH + 1.0, tunnelLen);
-      const leftWall = new THREE.Mesh(wallGeo, greenWallMat);
-      leftWall.add(new THREE.LineSegments(new THREE.EdgesGeometry(wallGeo), greenBrightWire));
-      leftWall.position.set(cursorX - tunnelW / 2 - wallThickness / 2, cursorY + (tunnelH + 1.0) / 2, centerZ);
-
-      const rightWall = new THREE.Mesh(wallGeo, greenWallMat);
-      rightWall.add(new THREE.LineSegments(new THREE.EdgesGeometry(wallGeo), greenBrightWire));
-      rightWall.position.set(cursorX + tunnelW / 2 + wallThickness / 2, cursorY + (tunnelH + 1.0) / 2, centerZ);
-
-      worldGroup.add(leftWall, rightWall);
-      decorMeshes.push(leftWall, rightWall);
+      // Solid physical left & right tunnel walls with real collision bounds
+      const wallThickness = 0.65;
+      const wallHeight = tunnelH + 1.0;
+      addSolidWall(cursorX - tunnelW / 2 - wallThickness / 2, cursorY, cursorZ, tunnelLen, wallThickness, wallHeight);
+      addSolidWall(cursorX + tunnelW / 2 + wallThickness / 2, cursorY, cursorZ, tunnelLen, wallThickness, wallHeight);
 
       const ribSpacing = 14;
       for (let zOff = 0; zOff <= tunnelLen; zOff += ribSpacing) {
@@ -881,9 +928,10 @@
     function resetWorld(seedOverride = null) {
       setMapSeed(seedOverride !== null ? seedOverride : (Math.floor(Math.random() * 2147483646) + 1));
       floorTiles.forEach(t => { if (t.mesh) worldGroup.remove(t.mesh); });
+      solidWalls.forEach(w => { if (w.mesh) worldGroup.remove(w.mesh); });
       decorMeshes.forEach(m => worldGroup.remove(m));
       obstacles.forEach(o => worldGroup.remove(o.mesh));
-      floorTiles = []; decorMeshes = []; obstacles = []; sectionGates = [];
+      floorTiles = []; solidWalls = []; decorMeshes = []; obstacles = []; sectionGates = [];
       cursorZ = 6; cursorX = 0; cursorY = 0; score = 0; speed = 0.96;
       ballVel = { x: 0, y: 0 }; lastSectionType = ''; isFalling = false; fallTimer = 0;
       lastFrameTime = performance.now();
@@ -911,10 +959,15 @@
     function beginRun(multiplayer, sharedSeed = null) {
       isPlaying = true;
       isSpectating = false;
+      myOnMainMenu = false;
       rivalScoreVal = 0;
       rivalAlive = true;
       myReady = false;
       rivalReady = false;
+      if (multiplayer && activeRoomCode) {
+        rivalOnMainMenu = false;
+        broadcastMenuState();
+      }
 
       document.getElementById('menuOverlay').classList.add('hidden');
       document.getElementById('gameOverOverlay').classList.add('hidden');
@@ -946,11 +999,14 @@
       isPlaying = false;
       isFalling = false;
       isSpectating = false;
+      myOnMainMenu = true;
+      myReady = false;
       document.getElementById('spectateBanner').classList.add('hidden');
       document.getElementById('gameOverOverlay').classList.add('hidden');
       document.getElementById('hud').classList.add('hidden');
       document.getElementById('touchControls').style.display = 'none';
       document.getElementById('menuOverlay').classList.remove('hidden');
+      broadcastMenuState();
       updateRoomLobbyUI();
       updateNameUI();
       renderDeviceLeaderboard();
@@ -960,9 +1016,6 @@
       if (activeRoomCode && rivalAlive && conn && conn.open) return;
       myReady = false;
       rivalReady = false;
-      if (conn && conn.open) {
-        conn.send({ type: 'ready_state', ready: false });
-      }
       returnToMenu();
     }
 
@@ -972,7 +1025,6 @@
       ball.visible = false;
       rivalBall.visible = true;
 
-      // Ensure map is generated all the way ahead of rival's exact position before snapping camera
       while (rivalRemotePos.z - 260 < cursorZ) {
         spawnRandomSection();
       }
@@ -986,7 +1038,6 @@
       document.getElementById('scoreDisplay').innerText = rivalScoreVal;
       document.getElementById('currentSectionLabel').innerText = rivalRemotePos.sec || 'RACING';
 
-      // Immediately snap camera behind rival's ball on spectate start
       worldGroup.updateMatrixWorld(true);
       camera.position.copy(
         new THREE.Vector3(rivalBall.position.x, rivalBall.position.y + 4.3, rivalBall.position.z + 8.6)
@@ -1033,6 +1084,7 @@
       isPlaying = false;
       isFalling = false;
       isSpectating = false;
+      myOnMainMenu = false;
       document.getElementById('touchControls').style.display = 'none';
       document.getElementById('hud').classList.add('hidden');
 
@@ -1046,6 +1098,7 @@
         document.getElementById('mpGameOverActions').classList.remove('hidden');
         if (conn && conn.open) {
           conn.send({ type: 'crash', score: score });
+          broadcastMenuState();
         }
         updateGameOverMultiplayerButtons();
         checkMultiplayerWinner();
@@ -1082,6 +1135,27 @@
     rightZone.addEventListener('touchstart', (e) => { e.preventDefault(); moveRight = true; }, { passive: false });
     rightZone.addEventListener('touchend', () => moveRight = false);
 
+    function resolveWallCollisions() {
+      for (let w of solidWalls) {
+        const withinZ = ball.position.z <= (w.startZ + ballRadius * 0.65) && ball.position.z >= (w.endZ - ballRadius * 0.65);
+        const withinY = (ball.position.y + ballRadius) > (w.minY + 0.15) && (ball.position.y - ballRadius) < (w.maxY - 0.15);
+        if (!withinZ || !withinY) continue;
+
+        const wallCenterX = (w.minX + w.maxX) / 2;
+        const halfThick = (w.maxX - w.minX) / 2;
+        const dx = ball.position.x - wallCenterX;
+        const minDist = halfThick + ballRadius;
+
+        if (Math.abs(dx) < minDist) {
+          const pushDir = dx >= 0 ? 1 : -1;
+          ball.position.x = wallCenterX + pushDir * minDist;
+          if ((pushDir > 0 && ballVel.x < 0) || (pushDir < 0 && ballVel.x > 0)) {
+            ballVel.x = 0;
+          }
+        }
+      }
+    }
+
     function animate(now) {
       requestAnimationFrame(animate);
       const dt = Math.min((now - lastFrameTime) / 16.6667, 2.0);
@@ -1108,6 +1182,9 @@
 
         ballVel.y -= 0.0092 * dt;
         ball.position.y += ballVel.y * dt;
+
+        // Prevent flying or clipping through solid tunnel walls
+        resolveWallCollisions();
 
         let activeFloorRefY = cursorY;
         for (let t of floorTiles) {
@@ -1168,7 +1245,6 @@
           if (fallTimer >= 1.1) triggerGameOver();
         }
 
-        // Stream live position + velocity at ~30fps for zero-lag spectate sync
         if (activeRoomCode && conn && conn.open && now - lastPosSendTime > 32) {
           lastPosSendTime = now;
           conn.send({
@@ -1188,6 +1264,10 @@
           const old = floorTiles.shift();
           if (old.mesh) worldGroup.remove(old.mesh);
         }
+        while (solidWalls.length > 0 && solidWalls[0].endZ > ball.position.z + 60) {
+          const oldW = solidWalls.shift();
+          if (oldW.mesh) worldGroup.remove(oldW.mesh);
+        }
         while (decorMeshes.length > 0 && decorMeshes[0].position.z > ball.position.z + 85) {
           worldGroup.remove(decorMeshes.shift());
         }
@@ -1197,7 +1277,6 @@
 
         updateCameraPosition();
       } else if (isSpectating) {
-        // Extrapolate rival's exact X/Y/Z using network latency + velocity so X never lags behind curves
         const packetAgeFrames = Math.min((now - (rivalRemotePos.ts || now)) / 16.6667, 6.0);
         const predictedX = rivalRemotePos.x + (rivalRemotePos.vx || 0) * packetAgeFrames;
         const predictedY = rivalRemotePos.y + (rivalRemotePos.vy || 0) * packetAgeFrames;
@@ -1209,11 +1288,14 @@
         rivalBall.rotation.x -= (rivalRemotePos.spd || 1.1) * 1.5 * dt;
         rivalBall.rotation.z -= (rivalRemotePos.vx || 0) * 1.2 * dt;
 
-        // Keep generating sections ahead of rival's predicted Z
         while (rivalBall.position.z - 260 < cursorZ) spawnRandomSection();
         while (floorTiles.length > 0 && floorTiles[0].endZ > rivalBall.position.z + 60) {
           const old = floorTiles.shift();
           if (old.mesh) worldGroup.remove(old.mesh);
+        }
+        while (solidWalls.length > 0 && solidWalls[0].endZ > rivalBall.position.z + 60) {
+          const oldW = solidWalls.shift();
+          if (oldW.mesh) worldGroup.remove(oldW.mesh);
         }
         while (decorMeshes.length > 0 && decorMeshes[0].position.z > rivalBall.position.z + 85) {
           worldGroup.remove(decorMeshes.shift());
